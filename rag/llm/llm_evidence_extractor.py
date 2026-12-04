@@ -6,6 +6,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from rag.llm.gemini_retry import generate_with_retry
+
 from rag.assessment.assessment_state import CONSTRUCTS
 
 
@@ -105,7 +107,8 @@ VALUE FORMATS:
 
 VALENCE of the reply: "positive", "negative", "neutral", "mixed" or
 "ambiguous". Valence is the tone only; negative tone alone is not
-evidence of any construct.
+evidence of any construct. A plain denial such as "I'm not worried at
+all" or "I feel fine" is "neutral" or "positive", never "negative".
 
 Ask a clarification_question only when something needed is unclear. Never
 ask for information the user has already given. Otherwise use null.
@@ -599,7 +602,8 @@ USER'S LATEST REPLY:
     try:
         client = genai.Client(api_key=api_key)
 
-        response = client.models.generate_content(
+        response = generate_with_retry(
+            client,
             model=MODEL_NAME,
             contents=prompt,
             config=types.GenerateContentConfig(

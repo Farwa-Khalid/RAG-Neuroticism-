@@ -14,6 +14,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from rag.llm.gemini_retry import generate_with_retry
+
 
 load_dotenv()
 
@@ -28,6 +30,7 @@ INTENTS = {
     "complaint_with_answer",
     "wants_to_stop",
     "wants_to_continue",
+    "no_concerns",
     "distress",
 }
 
@@ -51,11 +54,18 @@ Choose exactly one intent:
   information about themselves.
 - "wants_to_stop": asks to end or leave this conversation.
 - "wants_to_continue": agrees to carry on with this conversation.
+- "no_concerns": says in any wording that nothing is bothering them,
+  they have nothing to worry about, or they have nothing to add or
+  share (for example "there is nothing bothering me", "all good on
+  that front", "I'm fine, nothing really"). It gives no other
+  information about their life.
 - "distress": suggests risk of self-harm or suicide, or not wanting to
   be alive, even indirectly.
 
 A reply that only says an earlier answer already covered the question is
-a complaint. If unsure between "answer" and a complaint, choose "answer".
+a complaint. If unsure between "answer" and a complaint, choose "answer". If unsure
+between "answer" and "no_concerns", choose "answer" (a reply that
+describes any actual experience is an answer).
 If there is any real sign of risk, choose "distress".
 
 Return JSON only: {"intent": "..."}
@@ -83,7 +93,8 @@ def classify_user_intent(user_response, last_question):
     try:
         client = genai.Client(api_key=api_key)
 
-        response = client.models.generate_content(
+        response = generate_with_retry(
+            client,
             model=MODEL_NAME,
             contents=prompt,
             config=types.GenerateContentConfig(

@@ -377,8 +377,11 @@ def process_user_response(state, user_response):
 
     normalized_response = normalize_text(user_response)
 
+    # True when the last question was the open follow-up.
+    was_awaiting_open = conversation.pop("awaiting_open_followup", False)
+
     # A plain "no" to the open follow-up ends the session.
-    if conversation.pop("awaiting_open_followup", False) and re.fullmatch(
+    if was_awaiting_open and re.fullmatch(
         r"(?:no|nope|nothing|nothing else|no nothing(?: else)?|"
         r"no thanks|no thank you|not really|that's all|thats all)",
         normalized_response,
@@ -479,12 +482,21 @@ def process_user_response(state, user_response):
     # Frustration that also contains information to analyse.
     complaint_with_details = False
 
+    # True when Gemini reads the reply as "nothing is bothering me".
+    no_concerns_by_meaning = False
+
+    # True when the objection is to being asked again about something
+    # already answered (listed phrase or a "complaint" label).
+    objects_to_repeat = False
+
     if not confirmed_continue:
 
         # Listed phrases are matched without an API call.
         complaint_detected = is_conversation_complaint(
             user_response
         )
+
+        objects_to_repeat = complaint_detected
 
         if not complaint_detected:
 
@@ -498,6 +510,13 @@ def process_user_response(state, user_response):
                 handle_risk(conversation)
                 return None
 
+            # Wording the rules do not list, such as "there is nothing
+            # bothering me", is read by meaning. It only records a
+            # denial; it never invents behavioural evidence.
+            no_concerns_by_meaning = intent == "no_concerns"
+
+            objects_to_repeat = intent == "complaint"
+
             # A model's reading never ends the session by itself:
             # the user is asked first.
             complaint_detected = intent == "wants_to_stop"
@@ -507,6 +526,18 @@ def process_user_response(state, user_response):
             complaint_with_details = intent in {
                 "complaint", "complaint_with_answer"
             }
+
+    # "I told you already" to the open follow-up, when the person has
+    # already said nothing worries them: end cleanly, no apology.
+    worry_already_denied = (
+        state["constructs"]["worry"].get("detected") is False
+    )
+
+    if was_awaiting_open and objects_to_repeat and worry_already_denied:
+
+        conversation["last_objective"] = None
+        conversation["termination_reason"] = completion_reason(state)
+        return None
 
     if complaint_detected or complaint_with_details:
 
@@ -518,8 +549,23 @@ def process_user_response(state, user_response):
 
     explicit_worry_denial = (
         not confirmation_only
-        and is_general_worry_denial(user_response)
+        and (
+            is_general_worry_denial(user_response)
+            or no_concerns_by_meaning
+        )
     )
+
+    # "Nothing to add" after the open follow-up ends the session,
+    # whatever the wording.
+    if (
+        was_awaiting_open
+        and no_concerns_by_meaning
+        and not complaint_detected
+    ):
+
+        conversation["last_objective"] = None
+        conversation["termination_reason"] = completion_reason(state)
+        return None
 
     current_construct = (
         previous_objective.get("construct")
@@ -1334,6 +1380,8 @@ def main():
         "Evidence records:",
         len(state["evidence_history"]),
     )
+
+
 
 
 if __name__ == "__main__":

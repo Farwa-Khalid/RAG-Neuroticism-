@@ -25,6 +25,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from rag.llm.gemini_retry import generate_with_retry
+
 
 load_dotenv()
 
@@ -502,7 +504,8 @@ def generate_follow_up_question(
     try:
         client = genai.Client(api_key=api_key)
 
-        response = client.models.generate_content(
+        response = generate_with_retry(
+            client,
             model=MODEL_NAME,
             contents=_build_prompt(
                 objective,
@@ -658,7 +661,8 @@ Write exactly one open question.
     try:
         client = genai.Client(api_key=api_key)
 
-        response = client.models.generate_content(
+        response = generate_with_retry(
+            client,
             model=MODEL_NAME,
             contents=prompt,
             config=types.GenerateContentConfig(

@@ -131,6 +131,17 @@ CONSTRUCTS = {
 }
 
 
+# Attributes with fixed values. Two different known answers conflict.
+# Free-text attributes are simply updated by the newer description.
+CONFLICT_ATTRIBUTES = {
+    "detected",
+    "repetition",
+    "temporal_orientation",
+    "controllability",
+    "switching_difficulty",
+}
+
+
 # ============================================================
 # 3. CREATE A NEW ASSESSMENT STATE
 # ============================================================
@@ -253,8 +264,24 @@ def update_evidence(
     # Store only established evidence in the current assessment state.
 # Uncertain and unknown evidence remains in evidence_history
 # but must not be treated as collected by the adaptive controller.
+    conflicts_with = None
+
     if evidence_state == "known":
-     state["constructs"][construct][attribute] = value
+
+        current = state["constructs"][construct][attribute]
+
+        if (
+            attribute in CONFLICT_ATTRIBUTES
+            and current is not None
+            and current != value
+        ):
+            # Neither answer is treated as confirmed until clarified.
+            conflicts_with = current
+            evidence_state = "uncertain"
+            state["constructs"][construct][attribute] = None
+
+        else:
+            state["constructs"][construct][attribute] = value
 
     # Also keep a history of where this evidence came from.
     evidence_record = {
@@ -266,6 +293,9 @@ def update_evidence(
         "confidence": confidence,
     }
 
+    if conflicts_with is not None:
+        evidence_record["conflicts_with"] = conflicts_with
+
     state["evidence_history"].append(evidence_record)
 
     return state
@@ -274,7 +304,7 @@ def apply_extracted_evidence(
     state,
     extracted_evidence,
     source_turn=None,
-    confidence=0.8
+    confidence=None
 ):
     """
     Add evidence produced by evidence_extractor.py
@@ -345,6 +375,27 @@ def get_evidence(
     _validate_attribute(construct, attribute)
 
     return state["constructs"][construct][attribute]
+
+
+def get_evidence_state(
+    state: Dict[str, Any],
+    construct: str,
+    attribute: str,
+) -> str:
+    """Return "known", "uncertain" or "unknown" for one attribute."""
+
+    if get_evidence(state, construct, attribute) is not None:
+        return "known"
+
+    for record in reversed(state["evidence_history"]):
+
+        if (
+            record["construct"] == construct
+            and record["attribute"] == attribute
+        ):
+            return "uncertain"
+
+    return "unknown"
 
 
 # ============================================================
@@ -462,11 +513,15 @@ def update_conversation_topic(state, extracted_evidence):
     It is not a diagnosis or an inferred personality trait.
     """
 
-    worry_evidence = extracted_evidence.get("worry", {})
-    content = worry_evidence.get("content")
+    for attributes in extracted_evidence.values():
 
-    if isinstance(content, str) and content.strip():
-        state["conversation"]["current_topic"] = content.strip()
+        for attribute in ("content", "trigger", "context"):
+
+            topic = attributes.get(attribute)
+
+            if isinstance(topic, str) and topic.strip():
+                state["conversation"]["current_topic"] = topic.strip()
+                return state
 
     return state
 

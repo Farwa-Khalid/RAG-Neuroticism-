@@ -36,27 +36,33 @@ _CACHED_PASSAGES = None
 _CACHED_EMBEDDINGS = None
 
 
+from rag.retrieval.passage_filter import keep_passage  # noqa: E402
+
+
 def get_passage_index():
     """Load and embed passages only once per Python process."""
 
     global _CACHED_PASSAGES, _CACHED_EMBEDDINGS
 
-    if _CACHED_PASSAGES is None:
-        _CACHED_PASSAGES = load_passages()
+    if _CACHED_PASSAGES is None or _CACHED_EMBEDDINGS is None:
+        passages = load_passages()
 
         passage_texts = [
-            passage["content"] for passage in _CACHED_PASSAGES
+            passage["content"] for passage in passages
         ]
 
         if passage_texts:
-            _CACHED_EMBEDDINGS = model.encode(
+            embeddings = model.encode(
                 passage_texts,
                 convert_to_numpy=True,
                 normalize_embeddings=True,
                 show_progress_bar=False,
             )
         else:
-            _CACHED_EMBEDDINGS = np.empty((0, 768))
+            embeddings = np.empty((0, 768))
+
+        # Store both together, only after embedding has succeeded.
+        _CACHED_PASSAGES, _CACHED_EMBEDDINGS = passages, embeddings
 
     return _CACHED_PASSAGES, _CACHED_EMBEDDINGS
 
@@ -69,7 +75,7 @@ def load_passages():
     for document in load_documents():
         passages.extend(split_into_passages(document))
 
-    return passages
+    return [passage for passage in passages if keep_passage(passage)]
 
 
 def retrieve_semantic_passages(query, top_k=3):

@@ -8,18 +8,51 @@ individual sections using keyword overlap.
 
 import re
 from rag.retrieval.knowledge_retriever import load_documents, tokenize
+
+
+# Sections that only list references are not knowledge.
+EXCLUDED_HEADINGS = {
+    "source",
+    "sources",
+    "references",
+    "bibliography",
+    "sources and references",
+    "references and sources",
+}
+
+
+def _without_number(heading):
+    """Turn "14. Source" into "Source"."""
+
+    return re.sub(r"^\d+(?:\.\d+)*[.)]?\s+", "", heading.strip())
+
+
+def _slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+
+
 def split_into_passages(document):
-    """Split a Markdown document at second-level headings."""
+    """
+    Split a Markdown document at second-level headings.
+
+    Title-only and reference sections are left out. Every passage carries
+    the document title, and its ID comes from the file name and heading,
+    so editing or reordering other sections does not change it.
+    """
 
     content = document["content"]
     source = document["source"]
+
+    title_match = re.search(r"(?m)^#[ \t]+(.+)$", content)
+    title = title_match.group(1).strip() if title_match else ""
 
     # Split before headings such as: ## 1. What Is Worry?
     sections = re.split(r"(?m)(?=^##\s+)", content)
 
     passages = []
+    used_ids = {}
 
-    for index, section in enumerate(sections, start=1):
+    for section in sections:
         section = section.strip()
 
         if not section:
@@ -27,26 +60,37 @@ def split_into_passages(document):
 
         # Extract the heading, if one exists.
         heading_match = re.match(r"^##\s+(.+)", section)
-        heading = heading_match.group(1).strip().lower() if heading_match else ""
+        heading = (
+            _without_number(heading_match.group(1))
+            if heading_match else ""
+        )
 
-        # Exclude sections that contain only source/reference information.
-        excluded_headings = {
-            "source",
-            "sources",
-            "references",
-            "bibliography",
-        }
-
-        if heading in excluded_headings:
+        if heading.lower().rstrip(":") in EXCLUDED_HEADINGS:
             continue
 
-        # Ignore sections containing only whitespace or stop words.
-        if not tokenize(section):
+        # Skip sections that hold headings but no actual text.
+        body = "\n".join(
+            line for line in section.splitlines()
+            if not line.lstrip().startswith("#")
+        )
+
+        if not tokenize(body):
             continue
+
+        base_id = f"{source}#{_slug(heading) or 'introduction'}"
+        used_ids[base_id] = used_ids.get(base_id, 0) + 1
+
+        passage_id = (
+            base_id if used_ids[base_id] == 1
+            else f"{base_id}-{used_ids[base_id]}"
+        )
+
+        if title and heading_match:
+            section = f"# {title}\n\n{section}"
 
         passages.append({
             "source": source,
-            "passage_id": index,
+            "passage_id": passage_id,
             "content": section,
         })
 

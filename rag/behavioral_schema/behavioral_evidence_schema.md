@@ -40,7 +40,7 @@ The constructs in this schema are engineered behavioral representations derived 
 
 They should not be described as official Big Five or IPIP dimensions.
 
-IPIP provides established Neuroticism-related facets including Anxiety, Angry Hostility, Depression, Self-Consciousness, Impulsiveness, and Vulnerability. These are used as a scientific reference layer, while this project converts relevant concepts into observable evidence categories.
+IPIP provides established Neuroticism-related facets including Anxiety, Anger, Depression, Self-Consciousness, Immoderation, and Vulnerability. These are used as a scientific reference layer, while this project converts relevant concepts into observable evidence categories.
 
 2.3 Do not use a fixed question sequence
 
@@ -217,7 +217,7 @@ Possible evidence:
 
 repetitive_negative_thinking:
     detected = true
-    negative_content = true
+    negative_content = unknown
     repetition = true
     persistence = unknown
     controllability = unknown
@@ -239,6 +239,7 @@ worry:
     negative_outcome
     content
     repetition
+    frequency
     persistence
     controllability
     switching_difficulty
@@ -283,6 +284,7 @@ rumination:
     content
     trigger
     repetition
+    frequency
     persistence
     controllability
     switching_difficulty
@@ -342,9 +344,9 @@ emotional_reactivity:
     detected = true
     trigger = "criticism"
     sensitivity = "high"
-    intensity = "high"
+    intensity = unknown
     persistence = "hours"
-    recovery = "slow"
+    recovery = unknown
     controllability = unknown
     functional_impact = unknown
     repeated_pattern = unknown
@@ -381,7 +383,7 @@ social_evaluation:
     detected = true
     context = "public speaking"
     negative_expectation = true
-    perceived_judgment = true
+    perceived_judgment = unknown
     criticism_sensitivity = unknown
     emotional_reactivity = unknown
     avoidance = unknown
@@ -422,7 +424,7 @@ Possible evidence:
 stress_vulnerability:
     detected = true
     trigger = "multiple deadlines"
-    perceived_stress = "high"
+    perceived_stress = unknown
     feeling_overwhelmed = true
     perceived_coping = "low"
     coping_difficulty = "high"
@@ -462,9 +464,9 @@ Possible evidence:
 negative_self_evaluation:
     detected = true
     trigger = "mistake"
-    self_doubt = true
-    self_criticism = true
-    perceived_failure = true
+    self_doubt = unknown
+    self_criticism = unknown
+    perceived_failure = unknown
     perceived_inadequacy = true
     persistence = unknown
     controllability = unknown
@@ -546,10 +548,10 @@ The sources therefore justify the evidence attributes, rather than defining a fi
 The IPIP/NEO comparison identifies six Neuroticism-related facets:
 
 Anxiety
-Angry Hostility
+Anger
 Depression
 Self-Consciousness
-Impulsiveness
+Immoderation
 Vulnerability
 
 These should remain a reference layer.

@@ -11,11 +11,13 @@ It intentionally uses transparent rules instead of an LLM.
 
 import re
 
+from rag.assessment.conversation_rules import is_general_worry_denial
+
 
 def is_explicit_worry_denial(text):
     """Detect clear statements that the person does not experience worry."""
 
-    text = text.lower().strip()
+    text = text.lower().replace("\u2019", "'").strip()
 
     denial_patterns = [
         r"\bi don't worry\b",
@@ -1395,9 +1397,6 @@ def extract_behavioral_evidence(text):
     if not text:
         return {}
 
-    if is_explicit_worry_denial(text):
-        return {"worry": {"detected": False}}
-
     if not isinstance(text, str):
         raise TypeError("text must be a string")
 
@@ -1440,6 +1439,18 @@ def extract_behavioral_evidence(text):
             "detected": True,
             "repetition": True,
         }
+
+    # A denial removes worry detection but keeps other constructs.
+    if is_explicit_worry_denial(text) or is_general_worry_denial(text):
+
+        result.pop("worry", None)
+
+        if "rumination" not in result:
+            result.pop("repetitive_negative_thinking", None)
+
+        # Only a general denial is recorded as False.
+        if is_general_worry_denial(text):
+            result["worry"] = {"detected": False}
 
     return result
 

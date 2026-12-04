@@ -78,6 +78,7 @@
         "negative_outcome",
         "content",
         "repetition",
+        "frequency",
         "persistence",
         "controllability",
         "switching_difficulty",
@@ -95,6 +96,7 @@
         "content",
         "trigger",
         "repetition",
+        "frequency",
         "persistence",
         "controllability",
         "switching_difficulty",
@@ -198,10 +200,10 @@
       "role": "knowledge_and_assessment_reference",
       "contribution": [
         "anxiety",
-        "angry_hostility",
+        "anger",
         "depression",
         "self_consciousness",
-        "impulsiveness",
+        "immoderation",
         "vulnerability"
       ]
     },

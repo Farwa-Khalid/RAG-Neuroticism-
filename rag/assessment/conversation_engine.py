@@ -1,0 +1,1340 @@
+
+"""
+Adaptive Conversation Engine
+
+Used by both the command-line test (rag/tests/test_adaptive_conversation.py)
+and the web API (ml_api.py through rag/assessment/chat_service.py).
+
+Responsibilities:
+1. Receive the user's concern or answer.
+2. Extract evidence relevant to the current assessment objective.
+3. Update the existing assessment state.
+4. Limit repeated attempts when an answer is unclear.
+5. Skip unanswered attributes without treating them as False.
+6. Retrieve relevant knowledge and generate the next question.
+7. Stop when the user exits or no objectives remain.
+"""
+
+import re
+
+from rag.assessment.assessment_state import (
+    CONSTRUCTS,
+    create_assessment_state,
+    add_user_response,
+    apply_extracted_evidence,
+    update_conversation_topic,
+    update_evidence,
+)
+
+from rag.assessment.adaptive_controller import (
+    ASSESSMENT_ATTRIBUTES,
+    get_next_assessment_objective,
+)
+
+from rag.assessment.conversation_rules import (
+    normalize_text,
+    user_wants_to_stop,
+    is_conversation_complaint,
+    is_general_worry_denial,
+    read_confirmation,
+)
+
+from rag.assessment.safety import (
+    SUPPORT_MESSAGE,
+    detect_risk,
+)
+
+from rag.retrieval.semantic_retriever import (
+    retrieve_semantic_passages,
+)
+
+from rag.retrieval.query_builder import (
+    build_user_query,
+    retrieve_for_objective,
+)
+
+from rag.llm.llm_question_generator import (
+    generate_follow_up_question,
+    generate_open_question,
+)
+
+from rag.llm.llm_evidence_extractor import (
+    extract_semantic_evidence,
+)
+
+from rag.llm.llm_intent_classifier import (
+    classify_user_intent,
+)
+
+OPENING_QUESTION = (
+    "How have you been feeling or responding to situations "
+    "in your everyday life recently?"
+)
+
+CONFIRMATION_QUESTION = (
+    "Would you like to continue the assessment, "
+    "or would you prefer to stop here?"
+)
+
+APOLOGY = (
+    "I'm sorry. I may have misunderstood you "
+    "or repeated a question."
+)
+
+# Maximum number of unclear answers allowed per objective.
+MAX_UNCLEAR_ATTEMPTS = 2
+
+# Maximum clarification questions per objective (or for the opening).
+MAX_CLARIFICATIONS = 2
+
+# Consecutive turns the analysis service may fail before ending.
+MAX_SERVICE_FAILURES = 3
+
+RESUME_QUESTION = (
+    "Has anything lately felt difficult or stressful, "
+    "or stayed on your mind?"
+)
+
+# Turns in a row without usable evidence before the person is asked
+# whether they want to keep talking. The chatbot keeps the conversation
+# going with open questions until then.
+MAX_OPEN_TURNS = 3
+
+OPEN_CHECK_IN = (
+    "We haven't come across anything specific to explore yet. "
+    "Would you like to keep talking, or would you prefer to stop here?"
+)
+
+OPEN_FOLLOWUP_QUESTION = (
+    "Is there anything else that has been on your mind "
+    "or affected you recently?"
+)
+
+
+def say(conversation, text):
+    """
+    A message for the person (not a log line).
+
+    It is printed, and also kept in conversation["outbox"] so that a web
+    API can send it. Questions are kept in the history instead.
+    """
+
+    print("\n" + text)
+    conversation.setdefault("outbox", []).append(text)
+
+
+def ask_open_question(state, user_response):
+    """
+    Keep the conversation going when no objective can be asked about.
+
+    Gemini writes one open question from the conversation. Passages are
+    optional background: a failed or empty search changes nothing.
+    """
+
+    conversation = state["conversation"]
+    history = conversation.setdefault("history", [])
+
+    passages = get_passages(
+        None,
+        build_user_query(user_response, conversation.get("current_topic")),
+    )
+
+    question = generate_open_question(
+        passages=passages,
+        latest_response=user_response,
+        conversation_history=history,
+        current_topic=(
+            conversation.get("current_topic")
+            or conversation.get("current_concern")
+        ),
+        tone=conversation.get("last_valence"),
+    )
+
+    print("\nOPEN QUESTION:")
+    print(question)
+
+    history.append(assistant_turn(question))
+    conversation["last_objective"] = None
+
+    return question
+
+
+def handle_risk(conversation):
+    """Show support information and pause. Nothing is analysed or scored."""
+
+    say(conversation, SUPPORT_MESSAGE)
+
+    conversation["last_objective"] = None
+    conversation["awaiting_continue_confirmation"] = False
+    conversation["termination_reason"] = "safety_pause"
+
+
+def skip_objective(conversation, objective_key):
+    """Skip an objective without recording any evidence value."""
+
+    skipped = conversation.setdefault("skipped_objectives", [])
+
+    if objective_key not in skipped:
+        skipped.append(objective_key)
+
+
+def completion_reason(state):
+    """Say whether any construct was actually explored."""
+
+    explored = any(
+        state["constructs"][construct].get("detected") is True
+        or any(
+            state["constructs"][construct].get(attribute) is not None
+            for attribute in attributes
+        )
+        for construct, attributes in ASSESSMENT_ATTRIBUTES.items()
+    )
+
+    return "completed" if explored else "no_construct_detected"
+
+
+def get_user_intent(user_response, last_question):
+    """Meaning-based intent label, or None when it cannot be checked."""
+
+    try:
+        result = classify_user_intent(user_response, last_question)
+
+    except Exception as exc:
+        print("Intent check encountered an error:", exc)
+        return None
+
+    return result.get("intent")
+
+
+def assistant_turn(question, objective=None):
+    """A history entry that remembers which objective was asked about."""
+
+    turn = {"role": "Assistant", "text": question}
+
+    if objective:
+        turn["construct"] = objective["construct"]
+        turn["attribute"] = objective["attribute"]
+
+    return turn
+
+
+def last_assistant_question(history):
+    """The most recent question shown to the user."""
+
+    for message in reversed(history):
+
+        if message.get("role") == "Assistant" and message.get("text"):
+            return message["text"]
+
+    return OPENING_QUESTION
+
+
+def known_evidence(state):
+    """Only the confirmed values, for the extractor."""
+
+    return {
+        construct: {
+            attribute: value
+            for attribute, value in attributes.items()
+            if value is not None
+        }
+        for construct, attributes in state["constructs"].items()
+        if any(value is not None for value in attributes.values())
+    }
+
+
+def get_passages(objective_text, user_text):
+    """Search with the objective and the user's words. Failure is not fatal."""
+
+    try:
+        return retrieve_for_objective(
+            retrieve_semantic_passages,
+            objective_text,
+            user_text,
+            top_k=3,
+        )
+
+    except Exception as exc:
+        print("Knowledge retrieval failed:", exc)
+        return []
+
+
+def get_semantic_evidence(
+    user_response,
+    conversation_history=None,
+    objective=None,
+    state=None,
+):
+    """
+    Interpret the user's reply using Gemini.
+
+    This function does not update assessment state.
+    It returns the semantic extractor's result for later processing.
+    """
+
+    # Build context from previous conversation turns.
+    previous_history = conversation_history or []
+
+    # Exclude the current response because it is passed separately.
+    if (
+        previous_history
+        and previous_history[-1].get("role") == "User"
+        and previous_history[-1].get("text") == user_response
+    ):
+        previous_history = previous_history[:-1]
+
+    context_lines = []
+
+    for message in previous_history[-6:]:
+
+        role = message.get("role", "Unknown")
+        text = message.get("text", "")
+
+        if text:
+            context_lines.append(f"{role}: {text}")
+
+    conversation_context = (
+        "\n".join(context_lines)
+        if context_lines
+        else "No previous conversation."
+    )
+
+    try:
+
+        result = extract_semantic_evidence(
+            user_response=user_response,
+            conversation_context=conversation_context,
+            objective=objective,
+            known_evidence=known_evidence(state) if state else None,
+            passages=get_passages(
+                objective.get("objective") if objective else None,
+                user_response,
+            ),
+        )
+
+        return result
+
+    except Exception as exc:
+
+        print(
+            "Semantic evidence extraction encountered an error:",
+            exc,
+        )
+
+        return {
+            "status": "unavailable",
+            "original_response": user_response,
+            "evidence": [],
+            "clarification_question": None,
+            "error": str(exc),
+        }
+
+def process_user_response(state, user_response):
+    """
+    Process one user response and generate the next question.
+
+    Returns:
+        - Objective dictionary when assessment continues.
+        - Confirmation marker when waiting for user permission.
+        - Initial clarification marker when the first response is unclear.
+        - None when assessment stops or completes.
+    """
+
+    print("\n" + "=" * 60)
+    print("USER RESPONSE")
+    print("=" * 60)
+    print(user_response)
+
+    conversation = state["conversation"]
+
+    # --------------------------------------------------------
+    # 1. Save user response
+    # --------------------------------------------------------
+
+    add_user_response(state, user_response)
+
+    history = conversation.setdefault("history", [])
+
+    if not history:
+        history.append({
+            "role": "Assistant",
+            "text": OPENING_QUESTION,
+        })
+
+    history.append({
+        "role": "User",
+        "text": user_response,
+    })
+
+    # --------------------------------------------------------
+    # 1A. Serious distress comes before every other rule
+    # --------------------------------------------------------
+
+    if detect_risk(user_response):
+
+        handle_risk(conversation)
+        return None
+
+    normalized_response = normalize_text(user_response)
+
+    # A plain "no" to the open follow-up ends the session.
+    if conversation.pop("awaiting_open_followup", False) and re.fullmatch(
+        r"(?:no|nope|nothing|nothing else|no nothing(?: else)?|"
+        r"no thanks|no thank you|not really|that's all|thats all)",
+        normalized_response,
+    ):
+
+        conversation["last_objective"] = None
+        conversation["termination_reason"] = completion_reason(state)
+        return None
+
+    confirmed_continue = False
+
+    # True when the reply only says "continue".
+    confirmation_only = False
+
+    # --------------------------------------------------------
+    # 2. Handle pending continue/stop confirmation
+    # --------------------------------------------------------
+
+    if conversation.get("awaiting_continue_confirmation", False):
+
+        reply = read_confirmation(user_response)
+
+        if reply == "unclear":
+
+            intent = get_user_intent(
+                user_response, CONFIRMATION_QUESTION
+            )
+
+            if intent == "distress":
+
+                handle_risk(conversation)
+                return None
+
+            if intent == "wants_to_stop":
+                reply = "stop"
+
+            elif intent == "wants_to_continue":
+                reply = "continue_with_details"
+
+        if reply in {"continue", "continue_with_details"}:
+
+            conversation["awaiting_continue_confirmation"] = False
+            conversation["last_objective"] = None
+
+            confirmed_continue = True
+            confirmation_only = reply == "continue"
+
+            say(conversation, "Thank you. We can continue the assessment.")
+
+        elif reply == "stop":
+
+            conversation["awaiting_continue_confirmation"] = False
+            conversation["exit_requested"] = True
+            conversation["termination_reason"] = "user_exit"
+            conversation["last_objective"] = None
+
+            say(conversation, "Thank you for your time. Goodbye!")
+
+            return None
+
+        else:
+
+            say(
+                conversation,
+                "I received your response, but before I continue I need "
+                "to check one thing. " + CONFIRMATION_QUESTION,
+            )
+
+            return {"status": "awaiting_confirmation"}
+
+    # --------------------------------------------------------
+    # 3. Handle explicit exit requests
+    # --------------------------------------------------------
+
+    if user_wants_to_stop(user_response):
+
+        say(conversation, "Assessment ended at your request.")
+
+        conversation["last_objective"] = None
+        conversation["exit_requested"] = True
+        conversation["termination_reason"] = "user_exit"
+
+        return None
+
+    previous_objective = conversation.get("last_objective")
+    current_turn = conversation["turn_count"]
+
+    objective_attempts = conversation.setdefault(
+        "objective_attempts", {}
+    )
+
+    # --------------------------------------------------------
+    # 4. Detect complaints
+    # --------------------------------------------------------
+
+    complaint_detected = False
+
+    # Frustration that also contains information to analyse.
+    complaint_with_details = False
+
+    if not confirmed_continue:
+
+        # Listed phrases are matched without an API call.
+        complaint_detected = is_conversation_complaint(
+            user_response
+        )
+
+        if not complaint_detected:
+
+            intent = get_user_intent(
+                user_response,
+                last_assistant_question(history[:-1]),
+            )
+
+            if intent == "distress":
+
+                handle_risk(conversation)
+                return None
+
+            # A model's reading never ends the session by itself:
+            # the user is asked first.
+            complaint_detected = intent == "wants_to_stop"
+
+            # A frustrated reply may still contain information, even
+            # when the label misses it, so it is read before pausing.
+            complaint_with_details = intent in {
+                "complaint", "complaint_with_answer"
+            }
+
+    if complaint_detected or complaint_with_details:
+
+        say(conversation, APOLOGY)
+
+    # --------------------------------------------------------
+    # 5. Detect a general worry denial
+    # --------------------------------------------------------
+
+    explicit_worry_denial = (
+        not confirmation_only
+        and is_general_worry_denial(user_response)
+    )
+
+    current_construct = (
+        previous_objective.get("construct")
+        if previous_objective
+        else None
+    )
+
+    # --------------------------------------------------------
+    # 6. Extract evidence or handle special responses
+    # --------------------------------------------------------
+
+    # Default values for response paths that do not call Gemini.
+    semantic_result = None
+    semantic_known_evidence = {}
+    semantic_uncertain_evidence = []
+    rule_based_evidence = {}
+
+    if confirmation_only:
+
+        # A plain confirmation is not behavioural evidence.
+        extracted_evidence = {}
+
+    elif complaint_detected:
+
+        extracted_evidence = {}
+
+        if previous_objective:
+
+            construct = previous_objective["construct"]
+            attribute = previous_objective["attribute"]
+
+            objective_key = f"{construct}.{attribute}"
+
+            objective_attempts[objective_key] = MAX_UNCLEAR_ATTEMPTS
+
+            skipped_objectives = conversation.setdefault(
+                "skipped_objectives", []
+            )
+
+            if objective_key not in skipped_objectives:
+                skipped_objectives.append(objective_key)
+
+            print(
+                f"\nSkipping '{objective_key}' because "
+                "the user expressed frustration."
+            )
+
+        conversation["last_objective"] = None
+        conversation["awaiting_continue_confirmation"] = True
+
+    else:
+
+        # Keyword rules no longer decide what a reply means. The only
+        # rule-recorded value is an explicit general worry denial.
+        extracted_evidence = {}
+
+        if explicit_worry_denial and current_construct in {None, "worry"}:
+
+            extracted_evidence = {"worry": {"detected": False}}
+
+        rule_based_evidence = {
+            construct: dict(attributes)
+            for construct, attributes in extracted_evidence.items()
+        }
+
+        semantic_result = get_semantic_evidence(
+            user_response,
+            history,
+            objective=previous_objective,
+            state=state,
+        )
+
+        print("\nSEMANTIC EXTRACTION STATUS:")
+        print(semantic_result.get("status"))
+
+        print("\nREPLY TONE:", semantic_result.get("valence", "not assessed"))
+
+        print("\nSEMANTIC EVIDENCE:")
+        print(semantic_result.get("evidence", []))
+
+        conversation["last_valence"] = semantic_result.get("valence")
+
+        conversation.setdefault("valence_history", []).append({
+            "turn": current_turn,
+            "valence": semantic_result.get("valence"),
+        })
+
+        # Separate semantic evidence by confidence state.
+        semantic_known_evidence = {}
+        semantic_uncertain_evidence = []
+
+        if (
+            semantic_result
+            and semantic_result.get("status") == "ok"
+        ):
+
+            for item in semantic_result.get("evidence", []):
+
+                item_construct = item.get("construct")
+                item_attribute = item.get("attribute")
+                evidence_state = item.get("evidence_state")
+
+                # Ignore anything outside the assessment schema.
+                if item_attribute not in CONSTRUCTS.get(item_construct, []):
+                    continue
+
+                # Avoid duplicating evidence already found
+                # by the rule-based extractor.
+                if (
+                    item_construct in extracted_evidence
+                    and item_attribute
+                    in extracted_evidence[item_construct]
+                ):
+                    continue
+
+                if evidence_state == "known":
+
+                    semantic_known_evidence.setdefault(
+                        item_construct, {}
+                    )[item_attribute] = item.get("value")
+
+                elif evidence_state == "uncertain":
+
+                    semantic_uncertain_evidence.append(item)
+
+
+        # A failed analysis service is not an unclear answer.
+        service_failed = bool(
+            semantic_result
+            and semantic_result.get("status")
+            in {"unavailable", "invalid_response"}
+        )
+
+        if (
+            service_failed
+            and not rule_based_evidence
+            and not complaint_with_details
+        ):
+
+            failures = conversation.get("service_failures", 0) + 1
+            conversation["service_failures"] = failures
+
+            if failures >= MAX_SERVICE_FAILURES:
+
+                say(
+                    conversation,
+                    "The analysis service is still unavailable, so we "
+                    "will stop here. Your answers were not judged as "
+                    "unclear.",
+                )
+
+                conversation["last_objective"] = None
+                conversation["termination_reason"] = "service_unavailable"
+                return None
+
+            say(
+                conversation,
+                "I couldn't analyse that just now because of a "
+                "technical problem. Please send your answer again, "
+                "or type 'exit' to stop.",
+            )
+
+            return {"status": "service_unavailable"}
+
+        conversation["service_failures"] = 0
+
+        # Apply the two-attempt rule to a current objective.
+        if previous_objective:
+
+            construct = previous_objective["construct"]
+            attribute = previous_objective["attribute"]
+
+            objective_key = f"{construct}.{attribute}"
+
+            has_valid_evidence = (
+                attribute in rule_based_evidence.get(
+                    construct, {}
+                )
+                or attribute in semantic_known_evidence.get(
+                    construct, {}
+                )
+                or (explicit_worry_denial and construct == "worry")
+            )
+
+            has_uncertain_evidence = any(
+                item.get("construct") == construct
+                and item.get("attribute") == attribute
+                for item in semantic_uncertain_evidence
+            )
+
+            if has_valid_evidence:
+
+                objective_attempts[objective_key] = 0
+
+            elif complaint_with_details:
+
+                # The user objects to this question: do not repeat it.
+                skip_objective(conversation, objective_key)
+
+            elif service_failed:
+
+                # The answer could not be analysed: do not count it.
+                pass
+
+            elif has_uncertain_evidence:
+
+                # Uncertain evidence is not an unsuccessful attempt,
+                # but clarification is still limited.
+                clarified = conversation.setdefault(
+                    "clarification_attempts", {}
+                ).get(objective_key, 0)
+
+                if clarified >= MAX_CLARIFICATIONS:
+
+                    skip_objective(conversation, objective_key)
+
+                    print(
+                        f"\n'{objective_key}' remains uncertain. "
+                        "Moving on without treating it as known."
+                    )
+
+                else:
+
+                    print(
+                        "\nThe response contains potentially relevant "
+                        "evidence that needs clarification."
+                    )
+
+            else:
+
+                attempts = objective_attempts.get(
+                    objective_key, 0
+                ) + 1
+
+                objective_attempts[objective_key] = attempts
+
+                if attempts >= MAX_UNCLEAR_ATTEMPTS:
+
+                    skip_objective(conversation, objective_key)
+
+                    print(
+                        f"\nThe objective '{attribute}' could "
+                        f"not be established after {attempts} "
+                        "unsuccessful attempts. Skipping it "
+                        "without recording False."
+                    )
+
+                else:
+
+                    print(
+                        "\nI couldn't identify a clear answer "
+                        "to the current question. I'll try "
+                        "one clarification."
+                    )
+
+    # --------------------------------------------------------
+    # 7. Update assessment state
+    # --------------------------------------------------------
+
+    for construct, attributes in semantic_known_evidence.items():
+        extracted_evidence.setdefault(construct, {}).update(attributes)
+
+    print("\nEXTRACTED EVIDENCE:")
+    print(extracted_evidence)
+
+    # Update the conversation topic using rule-based evidence
+    # and established semantic evidence.
+    topic_evidence = {
+        construct: dict(attributes)
+        for construct, attributes in rule_based_evidence.items()
+    }
+
+    for construct, attributes in semantic_known_evidence.items():
+        topic_evidence.setdefault(construct, {}).update(attributes)
+
+    update_conversation_topic(
+        state,
+        topic_evidence,
+    )
+
+    records_before = len(state["evidence_history"])
+
+    # Store rule-based evidence using the existing method.
+    if rule_based_evidence:
+
+        apply_extracted_evidence(
+            state=state,
+            extracted_evidence=rule_based_evidence,
+            source_turn=current_turn,
+        )
+
+    # Store semantic known evidence without inventing confidence.
+    for construct, attributes in semantic_known_evidence.items():
+
+        for attribute, value in attributes.items():
+
+            update_evidence(
+                state=state,
+                construct=construct,
+                attribute=attribute,
+                value=value,
+                evidence_state="known",
+                source_turn=current_turn,
+                confidence=None,
+            )
+
+    # Store semantic uncertain evidence in history only.
+    for item in semantic_uncertain_evidence:
+
+        update_evidence(
+            state=state,
+            construct=item["construct"],
+            attribute=item["attribute"],
+            value=item.get("value"),
+            evidence_state="uncertain",
+            source_turn=current_turn,
+            confidence=None,
+        )
+
+    conflicts = [
+        record
+        for record in state["evidence_history"][records_before:]
+        if "conflicts_with" in record
+    ]
+
+    if not rule_based_evidence and not semantic_known_evidence:
+
+        print(
+            "No established evidence was recorded for this response."
+        )
+
+    print("\nUPDATED WORRY STATE:")
+    print(state["constructs"]["worry"])
+    # --------------------------------------------------------
+    # Preserve the user's initial concern as conversation context
+    # --------------------------------------------------------
+
+    # --------------------------------------------------------
+    # Resume from the opening question after confirmation
+    # --------------------------------------------------------
+
+    if (
+        confirmation_only
+        and previous_objective is None
+        and not conversation.get("current_concern")
+    ):
+
+        conversation["open_turns"] = 0
+
+        ask_open_question(state, None)
+
+        conversation["initial_clarification_attempted"] = False
+
+        return {
+            "status": "awaiting_open_question"
+        }
+
+    # --------------------------------------------------------
+    # Preserve the user's initial concern as conversation context
+    # --------------------------------------------------------
+
+    if (
+        previous_objective is None
+        and not conversation.get("current_concern")
+        and not confirmed_continue
+        and not complaint_detected
+        and (rule_based_evidence or semantic_known_evidence)
+        and user_response.strip()
+    ):
+
+        conversation["current_concern"] = user_response.strip()
+    # Keep the information, then ask before continuing.
+    if complaint_with_details:
+
+        conversation["last_objective"] = None
+        conversation["awaiting_continue_confirmation"] = True
+
+    # --------------------------------------------------------
+    # 8. Pause after a complaint
+    # --------------------------------------------------------
+
+    if conversation.get("awaiting_continue_confirmation", False):
+
+        say(conversation, CONFIRMATION_QUESTION)
+
+        return {"status": "awaiting_confirmation"}
+
+    # --------------------------------------------------------
+    # 8A. Resolve a contradiction with an earlier answer
+    # --------------------------------------------------------
+
+    asked_conflicts = conversation.setdefault("asked_conflicts", [])
+
+    for record in conflicts:
+
+        key = f"{record['construct']}.{record['attribute']}"
+
+        if key in asked_conflicts:
+            continue
+
+        asked_conflicts.append(key)
+
+        topic = record["construct"].replace("_", " ")
+        detail = record["attribute"].replace("_", " ")
+
+        question = (
+            f"I may have understood two different things about {topic} "
+            f"({detail}). Could you describe how it usually is for you?"
+        )
+
+        print("\nCLARIFYING A DIFFERENCE:")
+        print(question)
+
+        history.append(assistant_turn(question, record))
+
+        conversation["last_objective"] = {
+            "construct": record["construct"],
+            "attribute": record["attribute"],
+            "objective": f"Clarify {detail} for {topic}.",
+        }
+
+        return {"status": "awaiting_conflict_clarification"}
+
+        # --------------------------------------------------------
+    # 8A. Ask for clarification when semantic evidence is uncertain
+    # --------------------------------------------------------
+
+    semantic_clarification = (
+        semantic_result.get("clarification_question")
+        if semantic_result
+        and semantic_result.get("status") in {"ok", "no_evidence"}
+        else None
+    )
+
+    if previous_objective:
+
+        clarification_key = (
+            f"{previous_objective['construct']}."
+            f"{previous_objective['attribute']}"
+        )
+
+        # Not needed once the objective is answered or skipped.
+        objective_open = (
+            objective_attempts.get(clarification_key) != 0
+            and clarification_key
+            not in conversation.get("skipped_objectives", [])
+        )
+
+    else:
+
+        clarification_key = "opening"
+
+        objective_open = bool(
+            semantic_uncertain_evidence
+            or (not rule_based_evidence and not semantic_known_evidence)
+        )
+
+    clarification_counts = conversation.setdefault(
+        "clarification_attempts", {}
+    )
+
+    uncertain_for_objective = bool(
+        previous_objective
+        and any(
+            item.get("construct") == previous_objective["construct"]
+            and item.get("attribute") == previous_objective["attribute"]
+            for item in semantic_uncertain_evidence
+        )
+    )
+
+    if (
+        semantic_clarification
+        and objective_open
+        and clarification_counts.get(clarification_key, 0)
+        < MAX_CLARIFICATIONS
+    ):
+
+        clarification_counts[clarification_key] = (
+            clarification_counts.get(clarification_key, 0) + 1
+        )
+
+        print("\nSEMANTIC CLARIFICATION QUESTION:")
+        print(semantic_clarification)
+
+        history.append(
+            assistant_turn(semantic_clarification, previous_objective)
+        )
+
+        conversation["last_objective"] = previous_objective
+
+        if previous_objective is None:
+            conversation["initial_clarification_attempted"] = True
+
+        return {
+            "status": "awaiting_semantic_clarification"
+        }
+
+    # Uncertain answers without a clarification question also count.
+    if uncertain_for_objective and objective_open:
+
+        clarification_counts[clarification_key] = (
+            clarification_counts.get(clarification_key, 0) + 1
+        )
+
+
+    # --------------------------------------------------------
+    # 9. Handle an unclear initial response
+    # --------------------------------------------------------
+
+    if rule_based_evidence or semantic_known_evidence:
+        conversation["open_turns"] = 0
+
+    if (
+        previous_objective is None
+        and not rule_based_evidence
+        and not semantic_known_evidence
+        and not confirmed_continue
+        and not conversation.get("open_followup_asked")
+    ):
+
+        conversation["initial_clarification_attempted"] = True
+
+        open_turns = conversation.get("open_turns", 0) + 1
+        conversation["open_turns"] = open_turns
+
+        # Nothing usable several times in a row: ask the person what
+        # they want, instead of ending or pressing on.
+        if open_turns > MAX_OPEN_TURNS:
+
+            conversation["open_turns"] = 0
+            conversation["awaiting_continue_confirmation"] = True
+            conversation["last_objective"] = None
+
+            say(conversation, OPEN_CHECK_IN)
+
+            return {"status": "awaiting_confirmation"}
+
+        ask_open_question(state, user_response)
+
+        return {"status": "awaiting_open_question"}
+
+    # --------------------------------------------------------
+    # 10. Select the next objective that can be asked about
+    # --------------------------------------------------------
+
+    # Words used only to continue are not part of the search.
+    reply_for_search = None if confirmation_only else user_response
+
+    while True:
+
+        objective = get_next_assessment_objective(state)
+
+        print("\nNEXT ASSESSMENT OBJECTIVE:")
+        print(objective)
+
+        if objective is None:
+            break
+
+        # ----------------------------------------------------
+        # 11. Retrieve relevant RAG passages
+        # ----------------------------------------------------
+
+        passages = get_passages(
+            objective["objective"],
+            build_user_query(
+                reply_for_search,
+                conversation.get("current_topic"),
+            ),
+        )
+
+        print("\nRETRIEVED PASSAGES:")
+
+        for passage in passages:
+            print(
+                "-",
+                passage.get("passage_id")
+                or passage.get("source", "Unknown source")
+            )
+
+        # ----------------------------------------------------
+        # 12. Generate the follow-up question
+        # ----------------------------------------------------
+
+        question = generate_follow_up_question(
+            objective,
+            passages,
+            current_concern=(
+                conversation.get("current_topic")
+                or conversation.get("current_concern")
+            ),
+            latest_response=user_response,
+            conversation_history=history,
+            known_evidence=known_evidence(state).get(
+                objective["construct"]
+            ),
+        )
+
+        if question:
+
+            print("\nGENERATED FOLLOW-UP QUESTION:")
+            print(question)
+
+            history.append(assistant_turn(question, objective))
+
+            conversation["last_objective"] = objective
+
+            return objective
+
+        # Every wording has been used: move to another objective.
+        skip_objective(
+            conversation,
+            f"{objective['construct']}.{objective['attribute']}",
+        )
+
+    # Ask one open question before ending, so that other
+    # experiences can still be raised.
+    if not conversation.get("open_followup_asked"):
+
+        conversation["open_followup_asked"] = True
+        conversation["awaiting_open_followup"] = True
+        conversation["last_objective"] = None
+
+        print("\nOPEN FOLLOW-UP QUESTION:")
+        print(OPEN_FOLLOWUP_QUESTION)
+
+        history.append(assistant_turn(OPEN_FOLLOWUP_QUESTION))
+
+        return {"status": "awaiting_open_followup"}
+
+    say(
+        conversation,
+        "Thank you for sharing. That covers everything I wanted to "
+        "ask about.",
+    )
+
+    conversation["last_objective"] = None
+    conversation["termination_reason"] = completion_reason(state)
+
+    return None
+
+
+def main():
+    """Run an interactive adaptive assessment."""
+
+    state = create_assessment_state()
+
+    conversation = state["conversation"]
+
+    # Initialize conversation-control variables.
+    conversation["awaiting_continue_confirmation"] = False
+    conversation["exit_requested"] = False
+    conversation["termination_reason"] = None
+    conversation["initial_clarification_attempted"] = False
+
+    print("=" * 60)
+    print("INTERACTIVE ADAPTIVE ASSESSMENT")
+    print("Type 'exit' to end the conversation.")
+    print("=" * 60)
+
+    # --------------------------------------------------------
+    # 1. Initial neutral question
+    # --------------------------------------------------------
+
+    user_response = input(
+        "\nHow have you been feeling or responding to situations "
+        "in your everyday life recently?\n"
+        "You can describe anything that has been on your mind "
+        "or affected you.\n> "
+    ).strip()
+
+    if not user_response:
+
+        print("No response entered. Ending assessment.")
+
+        conversation["termination_reason"] = "no_response"
+        objective = None
+
+    elif detect_risk(user_response):
+
+        handle_risk(conversation)
+        objective = None
+
+    elif user_wants_to_stop(user_response):
+
+        print("Assessment ended at your request.")
+
+        conversation["exit_requested"] = True
+        conversation["termination_reason"] = "user_exit"
+
+        objective = None
+
+    else:
+
+        objective = process_user_response(
+            state,
+            user_response,
+        )
+
+    # --------------------------------------------------------
+    # 2. Interactive conversation loop
+    # --------------------------------------------------------
+
+    while objective is not None:
+
+        user_response = input(
+            "\nYour answer:\n> "
+        ).strip()
+
+        if not user_response:
+
+            print(
+                "Please enter a response, or type 'exit' to stop."
+            )
+
+            continue
+
+        objective = process_user_response(
+            state,
+            user_response,
+        )
+
+    # --------------------------------------------------------
+    # 3. Final assessment summary
+    # --------------------------------------------------------
+
+    print("\n" + "=" * 60)
+    print("FINAL ASSESSMENT SUMMARY")
+    print("=" * 60)
+
+    termination_reason = conversation.get(
+        "termination_reason"
+    )
+
+    if termination_reason == "completed":
+
+        skipped_objectives = conversation.get(
+            "skipped_objectives", []
+        )
+
+        if skipped_objectives:
+
+            print(
+                "\nAssessment reached the end of its "
+                "available objectives, but some objectives "
+                "were skipped and remain unassessed."
+            )
+
+            print("\nSkipped objectives:")
+
+            for objective_key in skipped_objectives:
+                print(f"  - {objective_key}")
+
+        else:
+
+            print("\nAssessment completed successfully.")
+
+    elif termination_reason == "user_exit":
+
+        print("\nAssessment stopped at your request.")
+
+    elif termination_reason == "safety_pause":
+
+        # Do not follow a support message with an evidence report.
+        return
+
+    elif termination_reason == "service_unavailable":
+
+        print(
+            "\nAssessment stopped because the analysis service "
+            "was unavailable."
+        )
+
+    elif termination_reason == "no_response":
+
+        print(
+            "\nAssessment ended because no response was provided."
+        )
+
+    elif termination_reason == "no_construct_detected":
+
+        print(
+            "\nNo clear behavioural pattern was identified "
+            "during this assessment."
+        )
+
+    # Display evidence for every construct.
+    print("\nCOLLECTED BEHAVIOURAL EVIDENCE")
+    print("-" * 60)
+
+    for construct, attributes in state["constructs"].items():
+
+        collected_attributes = {
+            attribute: value
+            for attribute, value in attributes.items()
+            if value is not None
+        }
+
+        if collected_attributes:
+
+            print(f"\n{construct.upper().replace('_', ' ')}:")
+
+            for attribute, value in collected_attributes.items():
+
+                print(f"  {attribute}: {value}")
+
+    print(
+        "\nTotal turns:",
+        conversation["turn_count"],
+    )
+
+    print(
+        "Evidence records:",
+        len(state["evidence_history"]),
+    )
+
+
+if __name__ == "__main__":
+    main()

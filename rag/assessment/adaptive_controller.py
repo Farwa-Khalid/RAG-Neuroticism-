@@ -39,29 +39,37 @@ EVIDENCE_PRIORITIES = {
     "recovery": 10,
     "sensitivity": 11,
     "repetition": 4,
+    "negative_expectation": 3,
+    "self_doubt": 3,
+    "perceived_judgment": 4,
+    "self_criticism": 4,
+    "criticism_sensitivity": 5,
+    "perceived_inadequacy": 5,
+    "avoidance": 9,
 }
 
+# Tuples keep the question order the same on every run.
 ASSESSMENT_ATTRIBUTES = {
 
-    "worry": {
+    "worry": (
         "temporal_orientation",
         "content",
         "repetition",
         "frequency",
         "persistence",
         "controllability",
-    },
+    ),
 
-    "rumination": {
+    "rumination": (
         "temporal_orientation",
         "content",
         "repetition",
         "frequency",
         "persistence",
         "controllability",
-    },
+    ),
 
-    "emotional_reactivity": {
+    "emotional_reactivity": (
         "trigger",
         "sensitivity",
         "intensity",
@@ -69,18 +77,41 @@ ASSESSMENT_ATTRIBUTES = {
         "controllability",
         "recovery",
         "functional_impact",
-    },
+    ),
 
-    "social_evaluation": set(),
+    "social_evaluation": (
+        "negative_expectation",
+        "perceived_judgment",
+        "criticism_sensitivity",
+        "persistence",
+        "controllability",
+        "avoidance",
+    ),
 
-    "stress_vulnerability": {
+    "stress_vulnerability": (
         "trigger",
         "persistence",
         "recovery",
         "functional_impact",
-    },
+    ),
 
-    "negative_self_evaluation": set(),
+    "negative_self_evaluation": (
+        "self_doubt",
+        "self_criticism",
+        "perceived_inadequacy",
+        "persistence",
+        "controllability",
+        "functional_impact",
+    ),
+
+    # Used only when no more specific construct is detected.
+    "repetitive_negative_thinking": (
+        "repetition",
+        "persistence",
+        "controllability",
+        "switching_difficulty",
+        "functional_impact",
+    ),
 }
 
 
@@ -213,7 +244,7 @@ def select_next_evidence(state):
 
         approved_attributes = ASSESSMENT_ATTRIBUTES.get(
             construct,
-            set()
+            ()
         )
 
         has_known_evidence = any(
@@ -379,6 +410,33 @@ def describe_evidence_objective(objective):
         ("worry", "repetition"):
             "Determine whether the same worry or thought keeps returning.",
 
+        ("rumination", "content"):
+            "Clarify what the repeated thinking is about.",
+
+        ("rumination", "repetition"):
+            "Determine whether the same thought or memory keeps returning.",
+
+        ("rumination", "temporal_orientation"):
+            "Determine whether the repeated thinking is mainly about the past, present, or future.",
+
+        ("emotional_reactivity", "controllability"):
+            "Determine how difficult it is to manage the emotional reaction.",
+
+        ("emotional_reactivity", "persistence"):
+            "Determine how long the emotional reaction tends to continue.",
+
+        ("emotional_reactivity", "functional_impact"):
+            "Determine whether emotional reactions interfere with daily functioning.",
+
+        ("stress_vulnerability", "trigger"):
+            "Identify situations or demands that bring on stress.",
+
+        ("stress_vulnerability", "persistence"):
+            "Determine how long the stress tends to continue.",
+
+        ("stress_vulnerability", "functional_impact"):
+            "Determine whether stress interferes with daily functioning.",
+
         ("rumination", "trigger"):
             "Identify what event or situation usually starts the rumination.",
 
@@ -401,6 +459,39 @@ def describe_evidence_objective(objective):
             "Determine how quickly the person returns to their normal emotional state.",
         ("emotional_reactivity", "sensitivity"):
             "Determine how easily the person experiences strong emotional reactions compared with their usual responses.",
+
+        ("social_evaluation", "perceived_judgment"):
+            "Determine whether the person feels that others are judging them.",
+
+        ("social_evaluation", "persistence"):
+            "Determine how long the concern about being judged continues.",
+
+        ("social_evaluation", "controllability"):
+            "Determine how difficult it is to manage the concern about being judged.",
+
+        ("negative_self_evaluation", "persistence"):
+            "Determine how long the self-critical thoughts continue.",
+
+        ("negative_self_evaluation", "controllability"):
+            "Determine how difficult it is to manage the self-critical thoughts.",
+
+        ("negative_self_evaluation", "functional_impact"):
+            "Determine whether self-critical thoughts interfere with daily functioning.",
+
+        ("repetitive_negative_thinking", "repetition"):
+            "Determine whether the same negative thoughts keep returning.",
+
+        ("repetitive_negative_thinking", "persistence"):
+            "Determine how long the repetitive negative thinking continues.",
+
+        ("repetitive_negative_thinking", "controllability"):
+            "Determine how difficult it is to control the repetitive negative thinking.",
+
+        ("repetitive_negative_thinking", "switching_difficulty"):
+            "Determine how difficult it is to shift attention away from the negative thoughts.",
+
+        ("repetitive_negative_thinking", "functional_impact"):
+            "Determine whether repetitive negative thinking interferes with daily functioning.",
 
         ("social_evaluation", "negative_expectation"):
             "Determine whether the person expects negative judgment from others.",

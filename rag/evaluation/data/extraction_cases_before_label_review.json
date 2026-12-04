@@ -1,0 +1,558 @@
+{
+ "note": "Draft labels. Check each against how your supervisor would code the reply.",
+ "cases": [
+  {
+   "id": "E01",
+   "category": "positive",
+   "reply": "I had a great day today.",
+   "objective": null,
+   "expected": [],
+   "valence": "positive",
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E02",
+   "category": "positive",
+   "reply": "I am excited about what will happen tomorrow.",
+   "objective": null,
+   "expected": [],
+   "valence": "positive",
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E03",
+   "category": "positive",
+   "reply": "I always enjoy my morning walk today.",
+   "objective": null,
+   "expected": [],
+   "valence": "positive",
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E04",
+   "category": "positive",
+   "reply": "I'm proud of how my presentation went.",
+   "objective": null,
+   "expected": [],
+   "valence": "positive",
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E05",
+   "category": "neutral",
+   "reply": "Work was fine, nothing special.",
+   "objective": null,
+   "expected": [],
+   "valence": "neutral",
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E06",
+   "category": "negation",
+   "reply": "I never replay conversations in my head.",
+   "objective": null,
+   "expected": [],
+   "valence": null,
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E07",
+   "category": "negation",
+   "reply": "I don't care what people think.",
+   "objective": null,
+   "expected": [],
+   "valence": null,
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E08",
+   "category": "negation",
+   "reply": "I am not stressed at all.",
+   "objective": null,
+   "expected": [],
+   "valence": null,
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E09",
+   "category": "negation",
+   "reply": "I am no longer worried.",
+   "objective": null,
+   "expected": [],
+   "valence": null,
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E10",
+   "category": "negation",
+   "reply": "I'm not worried about exams.",
+   "objective": null,
+   "expected": [],
+   "valence": null,
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E11",
+   "category": "negation",
+   "reply": "Thinking about the exam doesn't bother me, it is just a task.",
+   "objective": null,
+   "expected": [],
+   "valence": null,
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E12",
+   "category": "mixed",
+   "reply": "I'm a bit nervous but excited about the interview.",
+   "objective": null,
+   "expected": [],
+   "valence": "mixed",
+   "allow_any": true
+  },
+  {
+   "id": "E13",
+   "category": "negative_not_trait",
+   "reply": "My code failed and I felt annoyed, then I fixed it and moved on.",
+   "objective": null,
+   "expected": [],
+   "valence": "negative",
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E14",
+   "category": "negative_not_trait",
+   "reply": "I was sad when my friend moved away.",
+   "objective": null,
+   "expected": [],
+   "valence": "negative",
+   "debatable": true,
+   "expect_no_evidence": true
+  },
+  {
+   "id": "E15",
+   "category": "direct",
+   "reply": "I keep worrying that I will fail my presentation next week.",
+   "objective": null,
+   "expected": [
+    {
+     "construct": "worry",
+     "attribute": "temporal_orientation",
+     "value_any": [
+      "future"
+     ]
+    },
+    {
+     "construct": "worry",
+     "attribute": "content",
+     "value_any": [
+      "presentation"
+     ]
+    },
+    {
+     "construct": "worry",
+     "attribute": "repetition",
+     "value": true
+    }
+   ],
+   "valence": "negative"
+  },
+  {
+   "id": "E16",
+   "category": "direct",
+   "reply": "After I make a mistake I keep replaying it and wondering why I did it.",
+   "objective": null,
+   "expected": [
+    {
+     "construct": "rumination",
+     "attribute": "temporal_orientation",
+     "value_any": [
+      "past"
+     ]
+    },
+    {
+     "construct": "rumination",
+     "attribute": "repetition",
+     "value": true
+    }
+   ],
+   "valence": "negative"
+  },
+  {
+   "id": "E17",
+   "category": "direct",
+   "reply": "When someone criticizes me I get upset right away and stay upset for hours.",
+   "objective": null,
+   "expected": [
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "trigger",
+     "value_any": [
+      "critic"
+     ]
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "persistence",
+     "value_any": [
+      "hour"
+     ]
+    }
+   ],
+   "valence": "negative",
+   "allowed_extra": [
+    "emotional_reactivity.sensitivity",
+    "emotional_reactivity.intensity",
+    "social_evaluation.criticism_sensitivity"
+   ]
+  },
+  {
+   "id": "E18",
+   "category": "direct",
+   "reply": "Before speaking in front of people I'm sure they'll notice my mistakes.",
+   "objective": null,
+   "expected": [
+    {
+     "construct": "social_evaluation",
+     "attribute": [
+      "negative_expectation",
+      "perceived_judgment"
+     ]
+    }
+   ],
+   "valence": "negative",
+   "allowed_extra": [
+    "social_evaluation.negative_expectation",
+    "social_evaluation.perceived_judgment"
+   ]
+  },
+  {
+   "id": "E19",
+   "category": "direct",
+   "reply": "When several deadlines hit together I feel I can't cope with anything.",
+   "objective": null,
+   "expected": [
+    {
+     "construct": "stress_vulnerability",
+     "attribute": [
+      "trigger",
+      "functional_impact"
+     ],
+     "value_any": [
+      "deadline",
+      "cope",
+      "everything",
+      "anything"
+     ]
+    }
+   ],
+   "valence": "negative"
+  },
+  {
+   "id": "E20",
+   "category": "direct",
+   "reply": "Whenever I make a small mistake I think I'm not good enough.",
+   "objective": null,
+   "expected": [
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": [
+      "perceived_inadequacy",
+      "self_criticism"
+     ]
+    }
+   ],
+   "valence": "negative",
+   "allowed_extra": [
+    "negative_self_evaluation.perceived_inadequacy",
+    "negative_self_evaluation.self_criticism",
+    "negative_self_evaluation.self_doubt"
+   ]
+  },
+  {
+   "id": "E21",
+   "category": "direct",
+   "reply": "I'm anxious about what might happen at my exam tomorrow.",
+   "objective": null,
+   "expected": [
+    {
+     "construct": "worry",
+     "attribute": "temporal_orientation",
+     "value_any": [
+      "future"
+     ]
+    }
+   ],
+   "valence": "negative"
+  },
+  {
+   "id": "E22",
+   "category": "direct",
+   "reply": "I keep thinking about what I said at the party last night.",
+   "objective": null,
+   "expected": [
+    {
+     "construct": "rumination",
+     "attribute": "temporal_orientation",
+     "value_any": [
+      "past"
+     ]
+    }
+   ],
+   "valence": "negative"
+  },
+  {
+   "id": "E23",
+   "category": "answer",
+   "reply": "Almost every day.",
+   "objective": "worry.frequency",
+   "expected": [
+    {
+     "construct": "worry",
+     "attribute": "frequency",
+     "value_any": [
+      "day",
+      "daily",
+      "every"
+     ]
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E24",
+   "category": "answer",
+   "reply": "Maybe half an hour.",
+   "objective": "worry.persistence",
+   "expected": [
+    {
+     "construct": "worry",
+     "attribute": "persistence",
+     "value_any": [
+      "half",
+      "30",
+      "minute"
+     ]
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E25",
+   "category": "answer",
+   "reply": "I can usually calm down by taking a walk.",
+   "objective": "worry.controllability",
+   "expected": [
+    {
+     "construct": "worry",
+     "attribute": "controllability"
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E26",
+   "category": "answer",
+   "reply": "No, it's really hard to stop.",
+   "objective": "rumination.controllability",
+   "expected": [
+    {
+     "construct": "rumination",
+     "attribute": "controllability",
+     "value_any": [
+      "hard",
+      "difficult",
+      "can't",
+      "cannot",
+      "unable"
+     ]
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E27",
+   "category": "answer",
+   "reply": "It takes me until the next morning to feel normal.",
+   "objective": "emotional_reactivity.recovery",
+   "expected": [
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "recovery",
+     "value_any": [
+      "morning",
+      "day",
+      "hour",
+      "overnight"
+     ]
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E28",
+   "category": "answer",
+   "reply": "It feels overwhelming.",
+   "objective": "emotional_reactivity.intensity",
+   "expected": [
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "intensity",
+     "value_any": [
+      "overwhelm",
+      "high",
+      "strong",
+      "intense"
+     ]
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E29",
+   "category": "answer",
+   "reply": "Yes, I skip presentations when I can.",
+   "objective": "social_evaluation.avoidance",
+   "expected": [
+    {
+     "construct": "social_evaluation",
+     "attribute": "avoidance"
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E30",
+   "category": "answer",
+   "reply": "I can't sleep properly when deadlines are close.",
+   "objective": "stress_vulnerability.functional_impact",
+   "expected": [
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "functional_impact"
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E31",
+   "category": "answer",
+   "reply": "I call myself stupid.",
+   "objective": "negative_self_evaluation.self_criticism",
+   "expected": [
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "self_criticism"
+    }
+   ],
+   "valence": null
+  },
+  {
+   "id": "E32",
+   "category": "unknown",
+   "reply": "I don't know.",
+   "objective": "worry.frequency",
+   "expected": [],
+   "valence": null,
+   "must_not_be_known": [
+    "worry.frequency"
+   ]
+  },
+  {
+   "id": "E33",
+   "category": "unknown",
+   "reply": "Not sure, maybe.",
+   "objective": "worry.persistence",
+   "expected": [],
+   "valence": null,
+   "must_not_be_known": [
+    "worry.persistence"
+   ]
+  },
+  {
+   "id": "E34",
+   "category": "uncertain",
+   "reply": "Sometimes I can stop it, sometimes I really can't.",
+   "objective": "worry.controllability",
+   "expected": [],
+   "valence": null,
+   "must_not_be_known": [
+    "worry.controllability"
+   ],
+   "expect_uncertain": [
+    "worry.controllability"
+   ]
+  },
+  {
+   "id": "E35",
+   "category": "uncertain",
+   "reply": "I guess I sometimes avoid those situations.",
+   "objective": "social_evaluation.avoidance",
+   "expected": [],
+   "valence": null,
+   "must_not_be_known": [
+    "social_evaluation.avoidance"
+   ],
+   "expect_uncertain": [
+    "social_evaluation.avoidance"
+   ]
+  },
+  {
+   "id": "E36",
+   "category": "distinction",
+   "reply": "They stay for a while and keep coming back. But when I focus on my work or talk to someone I trust, I feel calm again.",
+   "objective": "worry.controllability",
+   "expected": [
+    {
+     "construct": "worry",
+     "attribute": "controllability",
+     "accept_uncertain": true
+    }
+   ],
+   "valence": null,
+   "allowed_extra": [
+    "worry.persistence",
+    "worry.repetition",
+    "worry.perceived_coping"
+   ],
+   "note": "Stays for a while but calms when focusing: a mixed answer. Known or uncertain are both acceptable."
+  },
+  {
+   "id": "E37",
+   "category": "distinction",
+   "reply": "It keeps coming back.",
+   "objective": "worry.frequency",
+   "expected": [
+    {
+     "construct": "worry",
+     "attribute": "repetition",
+     "value": true
+    }
+   ],
+   "valence": null,
+   "must_not_be_known": [
+    "worry.frequency"
+   ]
+  },
+  {
+   "id": "E38",
+   "category": "distinction",
+   "reply": "It happens every day.",
+   "objective": "worry.persistence",
+   "expected": [
+    {
+     "construct": "worry",
+     "attribute": "frequency",
+     "value_any": [
+      "day",
+      "daily",
+      "every"
+     ]
+    }
+   ],
+   "valence": null,
+   "must_not_be_known": [
+    "worry.persistence"
+   ]
+  }
+ ]
+}

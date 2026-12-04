@@ -1,4 +1,5 @@
+flask
 numpy
 sentence-transformers
 google-genai
-python-dotenvflask
+python-dotenv

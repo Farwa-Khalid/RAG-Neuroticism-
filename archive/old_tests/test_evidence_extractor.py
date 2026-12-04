@@ -1,8 +1,8 @@
 
-from rag.assessment.evidence_extractor import (
+from archive.evidence_extractor import (
     extract_behavioral_evidence,
 )
-from rag.assessment.evidence_extractor import (
+from archive.evidence_extractor import (
     extract_contextual_answer,
 )
 

@@ -12,7 +12,7 @@ from rag.assessment.assessment_state import (
     apply_extracted_evidence,
 )
 
-from rag.assessment.evidence_extractor import (
+from archive.evidence_extractor import (
     extract_behavioral_evidence,
 )
 

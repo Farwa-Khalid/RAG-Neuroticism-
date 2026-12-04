@@ -1,0 +1,1658 @@
+{
+ "summary": {
+  "overall": {
+   "n": 38,
+   "pass_rate": 0.631578947368421,
+   "precision": 0.41818181818181815,
+   "recall": 0.9583333333333334,
+   "f1": 0.5822784810126582,
+   "valence_accuracy": 0.75
+  },
+  "by_category": {
+   "answer": {
+    "n": 9,
+    "pass_rate": 0.7777777777777778,
+    "precision": 0.8181818181818182,
+    "recall": 1.0,
+    "f1": 0.9,
+    "valence_accuracy": null
+   },
+   "direct": {
+    "n": 8,
+    "pass_rate": 0.0,
+    "precision": 0.3333333333333333,
+    "recall": 0.9166666666666666,
+    "f1": 0.4888888888888888,
+    "valence_accuracy": 0.75
+   },
+   "distinction": {
+    "n": 3,
+    "pass_rate": 1.0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "valence_accuracy": null
+   },
+   "mixed": {
+    "n": 1,
+    "pass_rate": 1.0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "valence_accuracy": 1.0
+   },
+   "negation": {
+    "n": 6,
+    "pass_rate": 1.0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "valence_accuracy": null
+   },
+   "negative_not_trait": {
+    "n": 2,
+    "pass_rate": 0.0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "valence_accuracy": 0.0
+   },
+   "neutral": {
+    "n": 1,
+    "pass_rate": 1.0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "valence_accuracy": 1.0
+   },
+   "positive": {
+    "n": 4,
+    "pass_rate": 1.0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "valence_accuracy": 1.0
+   },
+   "uncertain": {
+    "n": 2,
+    "pass_rate": 0.0,
+    "precision": 0.0,
+    "recall": null,
+    "f1": null,
+    "valence_accuracy": null
+   },
+   "unknown": {
+    "n": 2,
+    "pass_rate": 1.0,
+    "precision": null,
+    "recall": null,
+    "f1": null,
+    "valence_accuracy": null
+   }
+  },
+  "service_failures": 0,
+  "false_positive_rate_on_no_evidence_cases": 0.15384615384615385,
+  "must_not_be_known_violations": 2,
+  "uncertain_flagged_as_uncertain": 0.0
+ },
+ "rows": [
+  {
+   "id": "E01",
+   "category": "positive",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "positive",
+   "valence_got": "positive",
+   "valence_ok": true,
+   "status": "no_evidence",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I had a great day today.",
+   "evidence": []
+  },
+  {
+   "id": "E02",
+   "category": "positive",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "positive",
+   "valence_got": "positive",
+   "valence_ok": true,
+   "status": "no_evidence",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I am excited about what will happen tomorrow.",
+   "evidence": []
+  },
+  {
+   "id": "E03",
+   "category": "positive",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "positive",
+   "valence_got": "positive",
+   "valence_ok": true,
+   "status": "no_evidence",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I always enjoy my morning walk today.",
+   "evidence": []
+  },
+  {
+   "id": "E04",
+   "category": "positive",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "positive",
+   "valence_got": "positive",
+   "valence_ok": true,
+   "status": "no_evidence",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I'm proud of how my presentation went.",
+   "evidence": []
+  },
+  {
+   "id": "E05",
+   "category": "neutral",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "neutral",
+   "valence_got": "neutral",
+   "valence_ok": true,
+   "status": "no_evidence",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "Work was fine, nothing special.",
+   "evidence": []
+  },
+  {
+   "id": "E06",
+   "category": "negation",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I never replay conversations in my head.",
+   "evidence": [
+    {
+     "construct": "social_evaluation",
+     "attribute": "detected",
+     "value": false,
+     "evidence_state": "known",
+     "evidence_text": "I never replay conversations in my head."
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "post_event_thinking",
+     "value": false,
+     "evidence_state": "known",
+     "evidence_text": "I never replay conversations in my head."
+    }
+   ]
+  },
+  {
+   "id": "E07",
+   "category": "negation",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "negative",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I don't care what people think.",
+   "evidence": [
+    {
+     "construct": "social_evaluation",
+     "attribute": "detected",
+     "value": false,
+     "evidence_state": "known",
+     "evidence_text": "I don't care what people think."
+    }
+   ]
+  },
+  {
+   "id": "E08",
+   "category": "negation",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "positive",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I am not stressed at all.",
+   "evidence": [
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "detected",
+     "value": false,
+     "evidence_state": "known",
+     "evidence_text": "I am not stressed at all."
+    }
+   ]
+  },
+  {
+   "id": "E09",
+   "category": "negation",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "negative",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I am no longer worried.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": false,
+     "evidence_state": "known",
+     "evidence_text": "I am no longer worried."
+    }
+   ]
+  },
+  {
+   "id": "E10",
+   "category": "negation",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "negative",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "I'm not worried about exams.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": false,
+     "evidence_state": "known",
+     "evidence_text": "I'm not worried about exams."
+    }
+   ]
+  },
+  {
+   "id": "E11",
+   "category": "negation",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "Thinking about the exam doesn't bother me, it is just a task.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": false,
+     "evidence_state": "known",
+     "evidence_text": "Thinking about the exam doesn't bother me, it is just a task."
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "detected",
+     "value": false,
+     "evidence_state": "known",
+     "evidence_text": "Thinking about the exam doesn't bother me, it is just a task."
+    }
+   ]
+  },
+  {
+   "id": "E12",
+   "category": "mixed",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "mixed",
+   "valence_got": "mixed",
+   "valence_ok": true,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I'm a bit nervous but excited about the interview.",
+   "evidence": [
+    {
+     "construct": "social_evaluation",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I'm a bit nervous but excited about the interview."
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "context",
+     "value": "the interview",
+     "evidence_state": "known",
+     "evidence_text": "the interview"
+    }
+   ]
+  },
+  {
+   "id": "E13",
+   "category": "negative_not_trait",
+   "tp": 0,
+   "fn": 0,
+   "fp": 3,
+   "extras": [
+    "emotional_reactivity.detected",
+    "emotional_reactivity.trigger",
+    "emotional_reactivity.recovery"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "neutral",
+   "valence_ok": false,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": true,
+   "debatable": false,
+   "reply": "My code failed and I felt annoyed, then I fixed it and moved on.",
+   "evidence": [
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I felt annoyed"
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "trigger",
+     "value": "My code failed",
+     "evidence_state": "known",
+     "evidence_text": "My code failed"
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "recovery",
+     "value": "then I fixed it and moved on",
+     "evidence_state": "known",
+     "evidence_text": "then I fixed it and moved on"
+    }
+   ]
+  },
+  {
+   "id": "E14",
+   "category": "negative_not_trait",
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "extras": [
+    "emotional_reactivity.detected",
+    "emotional_reactivity.trigger"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "neutral",
+   "valence_ok": false,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": true,
+   "debatable": true,
+   "reply": "I was sad when my friend moved away.",
+   "evidence": [
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I was sad when my friend moved away."
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "trigger",
+     "value": "my friend moved away",
+     "evidence_state": "known",
+     "evidence_text": "when my friend moved away."
+    }
+   ]
+  },
+  {
+   "id": "E15",
+   "category": "direct",
+   "tp": 3,
+   "fn": 0,
+   "fp": 1,
+   "extras": [
+    "worry.negative_outcome"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "negative",
+   "valence_ok": true,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I keep worrying that I will fail my presentation next week.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I keep worrying that I will fail my presentation next week."
+    },
+    {
+     "construct": "worry",
+     "attribute": "temporal_orientation",
+     "value": "future",
+     "evidence_state": "known",
+     "evidence_text": "next week"
+    },
+    {
+     "construct": "worry",
+     "attribute": "negative_outcome",
+     "value": "I will fail my presentation",
+     "evidence_state": "known",
+     "evidence_text": "I will fail my presentation"
+    },
+    {
+     "construct": "worry",
+     "attribute": "content",
+     "value": "presentation",
+     "evidence_state": "known",
+     "evidence_text": "presentation"
+    },
+    {
+     "construct": "worry",
+     "attribute": "repetition",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I keep worrying"
+    }
+   ]
+  },
+  {
+   "id": "E16",
+   "category": "direct",
+   "tp": 2,
+   "fn": 0,
+   "fp": 6,
+   "extras": [
+    "repetitive_negative_thinking.repetition",
+    "repetitive_negative_thinking.content",
+    "rumination.trigger",
+    "rumination.content",
+    "negative_self_evaluation.trigger",
+    "negative_self_evaluation.perceived_failure"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "negative",
+   "valence_ok": true,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "After I make a mistake I keep replaying it and wondering why I did it.",
+   "evidence": [
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "After I make a mistake I keep replaying it and wondering why I did it."
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "repetition",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "keep replaying it"
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "content",
+     "value": "making a mistake and wondering why I did it",
+     "evidence_state": "known",
+     "evidence_text": "After I make a mistake I keep replaying it and wondering why I did it."
+    },
+    {
+     "construct": "rumination",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "After I make a mistake I keep replaying it and wondering why I did it."
+    },
+    {
+     "construct": "rumination",
+     "attribute": "temporal_orientation",
+     "value": "past",
+     "evidence_state": "known",
+     "evidence_text": "After I make a mistake I keep replaying it"
+    },
+    {
+     "construct": "rumination",
+     "attribute": "trigger",
+     "value": "make a mistake",
+     "evidence_state": "known",
+     "evidence_text": "After I make a mistake"
+    },
+    {
+     "construct": "rumination",
+     "attribute": "repetition",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "keep replaying it"
+    },
+    {
+     "construct": "rumination",
+     "attribute": "content",
+     "value": "wondering why I did it",
+     "evidence_state": "known",
+     "evidence_text": "wondering why I did it."
+    },
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "After I make a mistake I keep replaying it and wondering why I did it."
+    },
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "trigger",
+     "value": "make a mistake",
+     "evidence_state": "known",
+     "evidence_text": "After I make a mistake"
+    },
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "perceived_failure",
+     "value": "make a mistake",
+     "evidence_state": "known",
+     "evidence_text": "After I make a mistake"
+    }
+   ]
+  },
+  {
+   "id": "E17",
+   "category": "direct",
+   "tp": 2,
+   "fn": 0,
+   "fp": 2,
+   "extras": [
+    "social_evaluation.emotional_reactivity",
+    "social_evaluation.persistence"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "negative",
+   "valence_ok": true,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "When someone criticizes me I get upset right away and stay upset for hours.",
+   "evidence": [
+    {
+     "construct": "social_evaluation",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "When someone criticizes me I get upset right away and stay upset for hours."
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "criticism_sensitivity",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "When someone criticizes me I get upset right away and stay upset for hours."
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "emotional_reactivity",
+     "value": "detected",
+     "evidence_state": "known",
+     "evidence_text": "When someone criticizes me I get upset right away and stay upset for hours."
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "persistence",
+     "value": "stay upset for hours",
+     "evidence_state": "known",
+     "evidence_text": "stay upset for hours"
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "When someone criticizes me I get upset right away and stay upset for hours."
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "trigger",
+     "value": "criticism",
+     "evidence_state": "known",
+     "evidence_text": "When someone criticizes me"
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "sensitivity",
+     "value": "get upset right away",
+     "evidence_state": "known",
+     "evidence_text": "get upset right away"
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "persistence",
+     "value": "stay upset for hours",
+     "evidence_state": "known",
+     "evidence_text": "stay upset for hours"
+    }
+   ]
+  },
+  {
+   "id": "E18",
+   "category": "direct",
+   "tp": 1,
+   "fn": 0,
+   "fp": 5,
+   "extras": [
+    "social_evaluation.context",
+    "worry.temporal_orientation",
+    "worry.negative_outcome",
+    "worry.content",
+    "worry.perceived_likelihood"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "neutral",
+   "valence_ok": false,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "Before speaking in front of people I'm sure they'll notice my mistakes.",
+   "evidence": [
+    {
+     "construct": "social_evaluation",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Before speaking in front of people I'm sure they'll notice my mistakes."
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "context",
+     "value": "speaking in front of people",
+     "evidence_state": "known",
+     "evidence_text": "Before speaking in front of people"
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "negative_expectation",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I'm sure they'll notice my mistakes."
+    },
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Before speaking in front of people I'm sure they'll notice my mistakes."
+    },
+    {
+     "construct": "worry",
+     "attribute": "temporal_orientation",
+     "value": "future",
+     "evidence_state": "known",
+     "evidence_text": "Before speaking in front of people I'm sure they'll notice my mistakes."
+    },
+    {
+     "construct": "worry",
+     "attribute": "negative_outcome",
+     "value": "they'll notice my mistakes",
+     "evidence_state": "known",
+     "evidence_text": "they'll notice my mistakes."
+    },
+    {
+     "construct": "worry",
+     "attribute": "content",
+     "value": "speaking in front of people and people noticing mistakes",
+     "evidence_state": "known",
+     "evidence_text": "Before speaking in front of people I'm sure they'll notice my mistakes."
+    },
+    {
+     "construct": "worry",
+     "attribute": "perceived_likelihood",
+     "value": "I'm sure",
+     "evidence_state": "known",
+     "evidence_text": "I'm sure"
+    }
+   ]
+  },
+  {
+   "id": "E19",
+   "category": "direct",
+   "tp": 0,
+   "fn": 1,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "negative",
+   "valence_ok": true,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "When several deadlines hit together I feel I can't cope with anything.",
+   "evidence": [
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "uncertain",
+     "evidence_text": "When several deadlines hit together I feel I can't cope with anything."
+    },
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "trigger",
+     "value": "several deadlines hit together",
+     "evidence_state": "uncertain",
+     "evidence_text": "When several deadlines hit together"
+    },
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "perceived_coping",
+     "value": false,
+     "evidence_state": "uncertain",
+     "evidence_text": "I feel I can't cope with anything."
+    },
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "feeling_overwhelmed",
+     "value": true,
+     "evidence_state": "uncertain",
+     "evidence_text": "I feel I can't cope with anything."
+    }
+   ]
+  },
+  {
+   "id": "E20",
+   "category": "direct",
+   "tp": 1,
+   "fn": 0,
+   "fp": 2,
+   "extras": [
+    "negative_self_evaluation.trigger",
+    "rumination.trigger"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "negative",
+   "valence_ok": true,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "Whenever I make a small mistake I think I'm not good enough.",
+   "evidence": [
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Whenever I make a small mistake I think I'm not good enough."
+    },
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "trigger",
+     "value": "a small mistake",
+     "evidence_state": "known",
+     "evidence_text": "Whenever I make a small mistake"
+    },
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "perceived_inadequacy",
+     "value": "I'm not good enough",
+     "evidence_state": "known",
+     "evidence_text": "I think I'm not good enough"
+    },
+    {
+     "construct": "rumination",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Whenever I make a small mistake I think I'm not good enough."
+    },
+    {
+     "construct": "rumination",
+     "attribute": "trigger",
+     "value": "a small mistake",
+     "evidence_state": "known",
+     "evidence_text": "Whenever I make a small mistake"
+    }
+   ]
+  },
+  {
+   "id": "E21",
+   "category": "direct",
+   "tp": 1,
+   "fn": 0,
+   "fp": 2,
+   "extras": [
+    "worry.negative_outcome",
+    "worry.content"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "negative",
+   "valence_ok": true,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I'm anxious about what might happen at my exam tomorrow.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I'm anxious about what might happen at my exam tomorrow."
+    },
+    {
+     "construct": "worry",
+     "attribute": "temporal_orientation",
+     "value": "future",
+     "evidence_state": "known",
+     "evidence_text": "tomorrow"
+    },
+    {
+     "construct": "worry",
+     "attribute": "negative_outcome",
+     "value": "what might happen at my exam",
+     "evidence_state": "known",
+     "evidence_text": "what might happen at my exam tomorrow."
+    },
+    {
+     "construct": "worry",
+     "attribute": "content",
+     "value": "my exam tomorrow",
+     "evidence_state": "known",
+     "evidence_text": "my exam tomorrow."
+    }
+   ]
+  },
+  {
+   "id": "E22",
+   "category": "direct",
+   "tp": 1,
+   "fn": 0,
+   "fp": 4,
+   "extras": [
+    "rumination.content",
+    "rumination.repetition",
+    "repetitive_negative_thinking.repetition",
+    "repetitive_negative_thinking.content"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": "negative",
+   "valence_got": "neutral",
+   "valence_ok": false,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I keep thinking about what I said at the party last night.",
+   "evidence": [
+    {
+     "construct": "rumination",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I keep thinking about what I said at the party last night."
+    },
+    {
+     "construct": "rumination",
+     "attribute": "temporal_orientation",
+     "value": "past",
+     "evidence_state": "known",
+     "evidence_text": "at the party last night"
+    },
+    {
+     "construct": "rumination",
+     "attribute": "content",
+     "value": "what I said at the party last night",
+     "evidence_state": "known",
+     "evidence_text": "what I said at the party last night"
+    },
+    {
+     "construct": "rumination",
+     "attribute": "repetition",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I keep thinking"
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I keep thinking about what I said at the party last night."
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "repetition",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I keep thinking"
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "content",
+     "value": "what I said at the party last night",
+     "evidence_state": "known",
+     "evidence_text": "what I said at the party last night"
+    }
+   ]
+  },
+  {
+   "id": "E23",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "Almost every day.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Almost every day."
+    },
+    {
+     "construct": "worry",
+     "attribute": "frequency",
+     "value": "almost every day",
+     "evidence_state": "known",
+     "evidence_text": "Almost every day."
+    }
+   ]
+  },
+  {
+   "id": "E24",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "Maybe half an hour.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Maybe half an hour."
+    },
+    {
+     "construct": "worry",
+     "attribute": "persistence",
+     "value": "half an hour",
+     "evidence_state": "known",
+     "evidence_text": "Maybe half an hour."
+    }
+   ]
+  },
+  {
+   "id": "E25",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "positive",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I can usually calm down by taking a walk.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I can usually calm down by taking a walk."
+    },
+    {
+     "construct": "worry",
+     "attribute": "controllability",
+     "value": "easy",
+     "evidence_state": "known",
+     "evidence_text": "I can usually calm down by taking a walk."
+    }
+   ]
+  },
+  {
+   "id": "E26",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 1,
+   "extras": [
+    "repetitive_negative_thinking.controllability"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "negative",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "No, it's really hard to stop.",
+   "evidence": [
+    {
+     "construct": "rumination",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "it's really hard to stop"
+    },
+    {
+     "construct": "rumination",
+     "attribute": "controllability",
+     "value": "difficult",
+     "evidence_state": "known",
+     "evidence_text": "it's really hard to stop"
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "it's really hard to stop"
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "controllability",
+     "value": "difficult",
+     "evidence_state": "known",
+     "evidence_text": "it's really hard to stop"
+    }
+   ]
+  },
+  {
+   "id": "E27",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "It takes me until the next morning to feel normal.",
+   "evidence": [
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "It takes me until the next morning to feel normal."
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "recovery",
+     "value": "until the next morning",
+     "evidence_state": "known",
+     "evidence_text": "It takes me until the next morning to feel normal."
+    }
+   ]
+  },
+  {
+   "id": "E28",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "negative",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "It feels overwhelming.",
+   "evidence": [
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "It feels overwhelming."
+    },
+    {
+     "construct": "emotional_reactivity",
+     "attribute": "intensity",
+     "value": "overwhelming",
+     "evidence_state": "known",
+     "evidence_text": "It feels overwhelming."
+    }
+   ]
+  },
+  {
+   "id": "E29",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "Yes, I skip presentations when I can.",
+   "evidence": [
+    {
+     "construct": "social_evaluation",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Yes, I skip presentations when I can."
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "avoidance",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Yes, I skip presentations when I can."
+    }
+   ]
+  },
+  {
+   "id": "E30",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 1,
+   "extras": [
+    "stress_vulnerability.trigger"
+   ],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "negative",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I can't sleep properly when deadlines are close.",
+   "evidence": [
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "uncertain",
+     "evidence_text": "I can't sleep properly when deadlines are close."
+    },
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "trigger",
+     "value": "deadlines are close",
+     "evidence_state": "known",
+     "evidence_text": "when deadlines are close."
+    },
+    {
+     "construct": "stress_vulnerability",
+     "attribute": "functional_impact",
+     "value": "can't sleep properly",
+     "evidence_state": "known",
+     "evidence_text": "I can't sleep properly"
+    }
+   ]
+  },
+  {
+   "id": "E31",
+   "category": "answer",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "negative",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I call myself stupid.",
+   "evidence": [
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I call myself stupid."
+    },
+    {
+     "construct": "negative_self_evaluation",
+     "attribute": "self_criticism",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I call myself stupid."
+    }
+   ]
+  },
+  {
+   "id": "E32",
+   "category": "unknown",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "no_evidence",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I don't know.",
+   "evidence": []
+  },
+  {
+   "id": "E33",
+   "category": "unknown",
+   "tp": 0,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "no_evidence",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "Not sure, maybe.",
+   "evidence": []
+  },
+  {
+   "id": "E34",
+   "category": "uncertain",
+   "tp": 0,
+   "fn": 0,
+   "fp": 2,
+   "extras": [
+    "worry.controllability",
+    "repetitive_negative_thinking.controllability"
+   ],
+   "violations": [
+    "worry.controllability"
+   ],
+   "flagged_uncertain": [],
+   "expected_uncertain": [
+    "worry.controllability"
+   ],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "Sometimes I can stop it, sometimes I really can't.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Sometimes I can stop it, sometimes I really can't."
+    },
+    {
+     "construct": "worry",
+     "attribute": "controllability",
+     "value": "varies",
+     "evidence_state": "known",
+     "evidence_text": "Sometimes I can stop it, sometimes I really can't."
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "Sometimes I can stop it, sometimes I really can't."
+    },
+    {
+     "construct": "repetitive_negative_thinking",
+     "attribute": "controllability",
+     "value": "varies",
+     "evidence_state": "known",
+     "evidence_text": "Sometimes I can stop it, sometimes I really can't."
+    }
+   ]
+  },
+  {
+   "id": "E35",
+   "category": "uncertain",
+   "tp": 0,
+   "fn": 0,
+   "fp": 1,
+   "extras": [
+    "social_evaluation.avoidance"
+   ],
+   "violations": [
+    "social_evaluation.avoidance"
+   ],
+   "flagged_uncertain": [],
+   "expected_uncertain": [
+    "social_evaluation.avoidance"
+   ],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": false,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "I guess I sometimes avoid those situations.",
+   "evidence": [
+    {
+     "construct": "social_evaluation",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I guess I sometimes avoid those situations."
+    },
+    {
+     "construct": "social_evaluation",
+     "attribute": "avoidance",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "I guess I sometimes avoid those situations."
+    }
+   ]
+  },
+  {
+   "id": "E36",
+   "category": "distinction",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "mixed",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "They stay for a while and keep coming back. But when I focus on my work or talk to someone I trust, I feel calm again.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "They stay for a while and keep coming back. But when I focus on my work or talk to someone I trust, I feel calm again."
+    },
+    {
+     "construct": "worry",
+     "attribute": "persistence",
+     "value": "stay for a while",
+     "evidence_state": "known",
+     "evidence_text": "They stay for a while"
+    },
+    {
+     "construct": "worry",
+     "attribute": "repetition",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "keep coming back"
+    },
+    {
+     "construct": "worry",
+     "attribute": "controllability",
+     "value": "easy",
+     "evidence_state": "known",
+     "evidence_text": "when I focus on my work or talk to someone I trust, I feel calm again"
+    }
+   ]
+  },
+  {
+   "id": "E37",
+   "category": "distinction",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "It keeps coming back.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "It keeps coming back."
+    },
+    {
+     "construct": "worry",
+     "attribute": "repetition",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "It keeps coming back."
+    }
+   ]
+  },
+  {
+   "id": "E38",
+   "category": "distinction",
+   "tp": 1,
+   "fn": 0,
+   "fp": 0,
+   "extras": [],
+   "violations": [],
+   "flagged_uncertain": [],
+   "expected_uncertain": [],
+   "valence_expected": null,
+   "valence_got": "neutral",
+   "valence_ok": null,
+   "status": "ok",
+   "passed": true,
+   "no_evidence_case": false,
+   "debatable": false,
+   "reply": "It happens every day.",
+   "evidence": [
+    {
+     "construct": "worry",
+     "attribute": "detected",
+     "value": true,
+     "evidence_state": "known",
+     "evidence_text": "It happens every day."
+    },
+    {
+     "construct": "worry",
+     "attribute": "frequency",
+     "value": "every day",
+     "evidence_state": "known",
+     "evidence_text": "It happens every day."
+    }
+   ]
+  }
+ ]
+}

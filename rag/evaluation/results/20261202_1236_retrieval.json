@@ -1,0 +1,1436 @@
+{
+ "summary": {
+  "combined": {
+   "all": {
+    "n": 8,
+    "hit@1": 0.375,
+    "hit@3": 0.625,
+    "hit@5": 0.875,
+    "mrr": 0.5145833333333334
+   },
+   "objective_plus_reply": {
+    "n": 8,
+    "hit@1": 0.375,
+    "hit@3": 0.625,
+    "hit@5": 0.875,
+    "mrr": 0.5145833333333334
+   },
+   "design_text_share_of_top3": 0.125,
+   "scores": {
+    "answerable_top1_min": 0.4432,
+    "answerable_top1_median": 0.55865,
+    "no_answer_top1_max": null,
+    "separable": false
+   }
+  },
+  "objective_only": {
+   "all": {
+    "n": 8,
+    "hit@1": 0.5,
+    "hit@3": 0.625,
+    "hit@5": 0.875,
+    "mrr": 0.6041666666666666
+   },
+   "objective_plus_reply": {
+    "n": 8,
+    "hit@1": 0.5,
+    "hit@3": 0.625,
+    "hit@5": 0.875,
+    "mrr": 0.6041666666666666
+   },
+   "design_text_share_of_top3": 0.20833333333333334,
+   "scores": {
+    "answerable_top1_min": 0.568,
+    "answerable_top1_median": 0.6929,
+    "no_answer_top1_max": null,
+    "separable": false
+   }
+  },
+  "query": {
+   "all": {
+    "n": 42,
+    "hit@1": 0.5714285714285714,
+    "hit@3": 0.7619047619047619,
+    "hit@5": 0.8333333333333334,
+    "mrr": 0.6793650793650793
+   },
+   "everyday": {
+    "n": 21,
+    "hit@1": 0.5238095238095238,
+    "hit@3": 0.7619047619047619,
+    "hit@5": 0.8095238095238095,
+    "mrr": 0.6547619047619048
+   },
+   "formal": {
+    "n": 21,
+    "hit@1": 0.6190476190476191,
+    "hit@3": 0.7619047619047619,
+    "hit@5": 0.8571428571428571,
+    "mrr": 0.7039682539682539
+   },
+   "design_text_share_of_top3": 0.14184397163120568,
+   "scores": {
+    "answerable_top1_min": 0.169,
+    "answerable_top1_median": 0.54295,
+    "no_answer_top1_max": 0.1726,
+    "separable": false
+   }
+  },
+  "reply_only": {
+   "all": {
+    "n": 8,
+    "hit@1": 0.125,
+    "hit@3": 0.25,
+    "hit@5": 0.375,
+    "mrr": 0.21875
+   },
+   "objective_plus_reply": {
+    "n": 8,
+    "hit@1": 0.125,
+    "hit@3": 0.25,
+    "hit@5": 0.375,
+    "mrr": 0.21875
+   },
+   "design_text_share_of_top3": 0.25,
+   "scores": {
+    "answerable_top1_min": 0.3441,
+    "answerable_top1_median": 0.4383,
+    "no_answer_top1_max": null,
+    "separable": false
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "R01",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#controllability-of-worry",
+    "repetitive_negative_thinking.md#controllability",
+    "rumination.md#controllability"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "worry_future_threat.md#persistence",
+    "neuroticism_overview.md#neuroticism-and-emotional-stability"
+   ],
+   "top_score": 0.5976,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R02",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#controllability-of-worry",
+    "repetitive_negative_thinking.md#controllability",
+    "rumination.md#controllability",
+    "repetitive_negative_thinking.md#difficulty-switching"
+   ],
+   "top_ids": [
+    "rumination.md#controllability",
+    "repetitive_negative_thinking.md#controllability",
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "neuroticism_repetitive_thought.md#relationship-to-the-neuroticism-model",
+    "repetitive_negative_thinking.md#difficulty-switching"
+   ],
+   "top_score": 0.4021,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R03",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "rumination.md#persistence",
+    "repetitive_negative_thinking.md#persistence",
+    "worry_future_threat.md#persistence"
+   ],
+   "top_ids": [
+    "rumination.md#controllability",
+    "repetitive_negative_thinking.md#persistence",
+    "repetitive_negative_thinking.md#controllability",
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "repetitive_negative_thinking.md#rumination-as-rnt"
+   ],
+   "top_score": 0.6592,
+   "rank": 2,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R04",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "rumination.md#persistence",
+    "repetitive_negative_thinking.md#persistence",
+    "worry_future_threat.md#persistence",
+    "rumination.md#intrusiveness",
+    "repetitive_negative_thinking.md#repetition"
+   ],
+   "top_ids": [
+    "rumination.md#persistence",
+    "rumination.md#post-event-rumination",
+    "rumination.md#example-adaptive-flow",
+    "emotional_reactivity.md#emotional-persistence",
+    "repetitive_negative_thinking.md#persistence"
+   ],
+   "top_score": 0.169,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R05",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "emotional_reactivity.md#recovery-after-emotional-events"
+   ],
+   "top_ids": [
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "emotional_reactivity.md#emotional-persistence",
+    "neuroticism_behavioral_constructs.md#evidence-attributes",
+    "emotional_reactivity.md#what-is-emotional-reactivity",
+    "emotional_reactivity.md#relationship-with-repetitive-negative-thinking"
+   ],
+   "top_score": 0.6073,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R06",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "emotional_reactivity.md#emotional-persistence"
+   ],
+   "top_ids": [
+    "emotional_reactivity.md#emotional-persistence",
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "rumination.md#persistence",
+    "emotional_reactivity.md#why-multiple-attributes-matter",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback"
+   ],
+   "top_score": 0.278,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R07",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "emotional_reactivity.md#emotional-intensity"
+   ],
+   "top_ids": [
+    "social_evaluation.md#emotional-reactivity-to-social-feedback",
+    "emotional_reactivity.md#emotional-intensity",
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "emotional_reactivity.md#what-is-emotional-reactivity",
+    "emotional_reactivity.md#relationship-with-social-evaluation"
+   ],
+   "top_score": 0.5486,
+   "rank": 2,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R08",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "emotional_reactivity.md#sensitivity-to-emotional-triggers"
+   ],
+   "top_ids": [
+    "neuroticism_behavioral_constructs.md#anger-and-irritability",
+    "neuroticism_behavioral_constructs.md#self-consciousness",
+    "emotional_reactivity.md#safety-and-interpretation",
+    "neuroticism_overview.md#behavioral-assessment-dimensions",
+    "neuroticism_overview.md#anxiety-and-worry"
+   ],
+   "top_score": 0.3109,
+   "rank": null,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R09",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "rumination.md#trigger-or-context"
+   ],
+   "top_ids": [
+    "rumination.md#trigger-or-context",
+    "rumination.md#rumination-as-repetitive-thinking",
+    "rumination.md#rumination-and-worry",
+    "rumination.md#rumination-and-self-evaluation",
+    "rumination.md#interpretation"
+   ],
+   "top_score": 0.7024,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R10",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "rumination.md#post-event-rumination",
+    "social_evaluation.md#post-event-processing"
+   ],
+   "top_ids": [
+    "repetitive_negative_thinking.md#persistence",
+    "social_evaluation.md#post-event-processing",
+    "repetitive_negative_thinking.md#repetition",
+    "neuroticism_repetitive_thought.md#purpose",
+    "repetitive_negative_thinking.md#rumination-as-rnt"
+   ],
+   "top_score": 0.4242,
+   "rank": 2,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R11",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "social_evaluation.md#criticism-sensitivity"
+   ],
+   "top_ids": [
+    "social_evaluation.md#criticism-sensitivity",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback",
+    "social_evaluation.md#response-to-positive-and-negative-feedback",
+    "social_evaluation.md#negative-social-expectations",
+    "social_evaluation.md#purpose"
+   ],
+   "top_score": 0.6798,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R12",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "social_evaluation.md#criticism-sensitivity",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback"
+   ],
+   "top_ids": [
+    "social_evaluation.md#negative-social-expectations",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback",
+    "emotional_reactivity.md#relationship-with-repetitive-negative-thinking",
+    "emotional_reactivity.md#safety-and-interpretation",
+    "neuroticism_overview.md#negative-emotional-experience"
+   ],
+   "top_score": 0.2743,
+   "rank": 2,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R13",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "social_evaluation.md#social-avoidance"
+   ],
+   "top_ids": [
+    "social_evaluation.md#social-avoidance",
+    "social_evaluation.md#perceived-social-judgment",
+    "worry_future_threat.md#safety-and-interpretation",
+    "social_evaluation.md#negative-social-expectations",
+    "neuroticism_behavioral_constructs.md#self-consciousness"
+   ],
+   "top_score": 0.717,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R14",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "social_evaluation.md#social-avoidance"
+   ],
+   "top_ids": [
+    "social_evaluation.md#social-avoidance",
+    "social_evaluation.md#perceived-social-judgment",
+    "social_evaluation.md#negative-social-expectations",
+    "rumination.md#post-event-rumination",
+    "social_evaluation.md#post-event-processing"
+   ],
+   "top_score": 0.4196,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R15",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "social_evaluation.md#negative-social-expectations"
+   ],
+   "top_ids": [
+    "social_evaluation.md#negative-social-expectations",
+    "social_evaluation.md#social-avoidance",
+    "social_evaluation.md#perceived-social-judgment",
+    "social_evaluation.md#response-to-positive-and-negative-feedback",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback"
+   ],
+   "top_score": 0.6753,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R16",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "social_evaluation.md#perceived-social-judgment",
+    "social_evaluation.md#negative-social-expectations"
+   ],
+   "top_ids": [
+    "social_evaluation.md#perceived-social-judgment",
+    "social_evaluation.md#example",
+    "social_evaluation.md#negative-social-expectations",
+    "social_evaluation.md#social-evaluation-and-neuroticism",
+    "social_evaluation.md#purpose"
+   ],
+   "top_score": 0.2493,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R17",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#perceived-likelihood"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "worry_future_threat.md#negative-outcome-chains",
+    "worry_future_threat.md#perceived-threat",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#perceived-likelihood"
+   ],
+   "top_score": 0.6562,
+   "rank": 5,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R18",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#perceived-likelihood",
+    "worry_future_threat.md#perceived-threat",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#negative-outcome-chains"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#perceived-cost-or-severity",
+    "social_evaluation.md#example",
+    "social_evaluation.md#negative-social-expectations",
+    "worry_future_threat.md#behavioral-evidence-representation",
+    "worry_future_threat.md#example-of-adaptive-assessment"
+   ],
+   "top_score": 0.229,
+   "rank": null,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R19",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#perceived-ability-to-cope"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "worry_future_threat.md#purpose",
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#negative-outcome-chains"
+   ],
+   "top_score": 0.8054,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R20",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#perceived-ability-to-cope"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "worry_future_threat.md#negative-outcome-chains",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#purpose",
+    "worry_future_threat.md#perceived-cost-or-severity"
+   ],
+   "top_score": 0.3664,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R21",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#worry-and-rumination",
+    "rumination.md#rumination-and-worry",
+    "repetitive_negative_thinking.md#relationship-between-rumination-and-worry"
+   ],
+   "top_ids": [
+    "rumination.md#rumination-and-worry",
+    "worry_future_threat.md#worry-and-rumination",
+    "repetitive_negative_thinking.md#relationship-between-rumination-and-worry",
+    "rumination.md#rumination-as-repetitive-thinking",
+    "rumination.md#interpretation"
+   ],
+   "top_score": 0.7921,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R22",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#worry-and-rumination",
+    "rumination.md#rumination-and-worry",
+    "repetitive_negative_thinking.md#relationship-between-rumination-and-worry"
+   ],
+   "top_ids": [
+    "rumination.md#rumination-and-worry",
+    "worry_future_threat.md#worry-and-rumination",
+    "repetitive_negative_thinking.md#relationship-between-rumination-and-worry",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#safety-and-interpretation"
+   ],
+   "top_score": 0.5373,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R23",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors"
+   ],
+   "top_ids": [
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors",
+    "neuroticism_overview.md#emotional-reactivity-and-vulnerability",
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "emotional_reactivity.md#recovery-after-emotional-events"
+   ],
+   "top_score": 0.6161,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R24",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors"
+   ],
+   "top_ids": [
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress",
+    "rumination.md#rumination-and-worry",
+    "rumination.md#trigger-or-context",
+    "worry_future_threat.md#negative-outcome-chains",
+    "rumination.md#rumination-as-repetitive-thinking"
+   ],
+   "top_score": 0.3664,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R25",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "rumination.md#rumination-and-self-evaluation"
+   ],
+   "top_ids": [
+    "neuroticism_repetitive_thought.md#neuroticism-and-repetitive-thought",
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "repetitive_negative_thinking.md#rumination-as-rnt",
+    "neuroticism_repetitive_thought.md#affective-reactivity-to-repetitive-thought",
+    "neuroticism_repetitive_thought.md#exposure-to-repetitive-thought"
+   ],
+   "top_score": 0.7234,
+   "rank": null,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R26",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "rumination.md#rumination-and-self-evaluation",
+    "neuroticism_behavioral_constructs.md#self-consciousness"
+   ],
+   "top_ids": [
+    "rumination.md#rumination-and-self-evaluation",
+    "repetitive_negative_thinking.md#rumination-as-rnt",
+    "repetitive_negative_thinking.md#purpose",
+    "repetitive_negative_thinking.md#controllability",
+    "repetitive_negative_thinking.md#open-ended-thinking"
+   ],
+   "top_score": 0.444,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R27",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "neuroticism_repetitive_thought.md#functional-impact"
+   ],
+   "top_ids": [
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "neuroticism_repetitive_thought.md#neuroticism-and-repetitive-thought",
+    "neuroticism_repetitive_thought.md#scientific-interpretation",
+    "neuroticism_repetitive_thought.md#neuroticism-and-greater-exposure",
+    "neuroticism_repetitive_thought.md#affective-reactivity-to-repetitive-thought"
+   ],
+   "top_score": 0.7635,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R28",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "repetitive_negative_thinking.md#difficulty-switching"
+   ],
+   "top_ids": [
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "rumination.md#controllability",
+    "repetitive_negative_thinking.md#controllability",
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress"
+   ],
+   "top_score": 0.4312,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R29",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "neuroticism_repetitive_thought.md#exposure-and-reactivity-are-different",
+    "neuroticism_repetitive_thought.md#exposure-to-repetitive-thought",
+    "neuroticism_repetitive_thought.md#affective-reactivity-to-repetitive-thought"
+   ],
+   "top_ids": [
+    "neuroticism_repetitive_thought.md#affective-reactivity-to-repetitive-thought",
+    "neuroticism_repetitive_thought.md#neuroticism-and-repetitive-thought",
+    "neuroticism_repetitive_thought.md#exposure-to-repetitive-thought",
+    "neuroticism_repetitive_thought.md#neuroticism-and-greater-reactivity",
+    "neuroticism_repetitive_thought.md#functional-impact"
+   ],
+   "top_score": 0.7538,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R30",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "neuroticism_repetitive_thought.md#exposure-and-reactivity-are-different",
+    "neuroticism_repetitive_thought.md#affective-reactivity-to-repetitive-thought"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#negative-outcome-chains",
+    "worry_future_threat.md#worry-and-rumination",
+    "worry_future_threat.md#repetitive-negative-thought-intrusions"
+   ],
+   "top_score": 0.2783,
+   "rank": null,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R31",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#what-is-worry"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#negative-outcome-chains",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#purpose",
+    "worry_future_threat.md#perceived-ability-to-cope"
+   ],
+   "top_score": 0.7696,
+   "rank": 3,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R32",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#negative-outcome-chains"
+   ],
+   "top_ids": [
+    "repetitive_negative_thinking.md#open-ended-thinking",
+    "worry_future_threat.md#negative-outcome-chains",
+    "repetitive_negative_thinking.md#worry-as-rnt",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#repetitive-negative-thought-intrusions"
+   ],
+   "top_score": 0.3986,
+   "rank": 2,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R33",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#perceived-cost-or-severity"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#perceived-threat",
+    "worry_future_threat.md#negative-outcome-chains",
+    "worry_future_threat.md#controllability-of-worry"
+   ],
+   "top_score": 0.377,
+   "rank": null,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R34",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "worry_future_threat.md#perceived-cost-or-severity",
+    "worry_future_threat.md#perceived-threat"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#negative-outcome-chains",
+    "worry_future_threat.md#perceived-threat",
+    "worry_future_threat.md#example-of-adaptive-assessment",
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "repetitive_negative_thinking.md#example-adaptive-flow"
+   ],
+   "top_score": 0.3145,
+   "rank": 2,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R35",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "emotional_reactivity.md#trigger-and-context",
+    "emotional_reactivity.md#sensitivity-to-emotional-triggers"
+   ],
+   "top_ids": [
+    "emotional_reactivity.md#emotional-intensity",
+    "emotional_reactivity.md#what-is-emotional-reactivity",
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "emotional_reactivity.md#emotional-persistence",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback"
+   ],
+   "top_score": 0.6308,
+   "rank": null,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R36",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "emotional_reactivity.md#trigger-and-context",
+    "emotional_reactivity.md#sensitivity-to-emotional-triggers"
+   ],
+   "top_ids": [
+    "neuroticism_behavioral_constructs.md#anger-and-irritability",
+    "neuroticism_overview.md#behavioral-assessment-dimensions",
+    "rumination.md#trigger-or-context",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors",
+    "worry_future_threat.md#controllability-of-worry"
+   ],
+   "top_score": 0.3782,
+   "rank": null,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R37",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "emotional_reactivity.md#emotional-variability"
+   ],
+   "top_ids": [
+    "emotional_reactivity.md#emotional-variability",
+    "emotional_reactivity.md#what-is-emotional-reactivity",
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "emotional_reactivity.md#emotional-intensity",
+    "emotional_reactivity.md#emotional-persistence"
+   ],
+   "top_score": 0.6483,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R38",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "emotional_reactivity.md#emotional-variability",
+    "emotional_reactivity.md#emotional-intensity"
+   ],
+   "top_ids": [
+    "emotional_reactivity.md#emotional-reactivity-to-stressors",
+    "emotional_reactivity.md#emotional-variability",
+    "emotional_reactivity.md#negative-emotional-reactivity",
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "emotional_reactivity.md#safety-and-interpretation"
+   ],
+   "top_score": 0.4761,
+   "rank": 2,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R39",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "rumination.md#intrusiveness",
+    "worry_future_threat.md#repetitive-negative-thought-intrusions"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "rumination.md#intrusiveness",
+    "repetitive_negative_thinking.md#purpose",
+    "repetitive_negative_thinking.md#controllability",
+    "repetitive_negative_thinking.md#worry-as-rnt"
+   ],
+   "top_score": 0.6959,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "R40",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "rumination.md#intrusiveness",
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "repetitive_negative_thinking.md#controllability"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "repetitive_negative_thinking.md#worry-as-rnt",
+    "repetitive_negative_thinking.md#open-ended-thinking",
+    "repetitive_negative_thinking.md#purpose",
+    "repetitive_negative_thinking.md#controllability"
+   ],
+   "top_score": 0.5731,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R41",
+   "style": "formal",
+   "variant": "query",
+   "relevant": [
+    "repetitive_negative_thinking.md#repetition"
+   ],
+   "top_ids": [
+    "rumination.md#intrusiveness",
+    "repetitive_negative_thinking.md#persistence",
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "repetitive_negative_thinking.md#repetition",
+    "neuroticism_repetitive_thought.md#neuroticism-and-repetitive-thought"
+   ],
+   "top_score": 0.6692,
+   "rank": 4,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "R42",
+   "style": "everyday",
+   "variant": "query",
+   "relevant": [
+    "repetitive_negative_thinking.md#repetition",
+    "rumination.md#rumination-as-repetitive-thinking"
+   ],
+   "top_ids": [
+    "repetitive_negative_thinking.md#open-ended-thinking",
+    "repetitive_negative_thinking.md#persistence",
+    "repetitive_negative_thinking.md#rumination-as-rnt",
+    "repetitive_negative_thinking.md#repetition",
+    "rumination.md#persistence"
+   ],
+   "top_score": 0.3291,
+   "rank": 4,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "O01",
+   "style": "no_answer",
+   "variant": "query",
+   "relevant": [],
+   "top_ids": [
+    "neuroticism_repetitive_thought.md#exposure-and-reactivity-are-different",
+    "neuroticism_repetitive_thought.md#example-of-adaptive-evidence-collection",
+    "social_evaluation.md#example",
+    "rumination.md#trigger-or-context",
+    "rumination.md#behavioral-evidence-representation"
+   ],
+   "top_score": 0.0487,
+   "rank": null,
+   "design_text_in_top3": 2
+  },
+  {
+   "id": "O02",
+   "style": "no_answer",
+   "variant": "query",
+   "relevant": [],
+   "top_ids": [
+    "social_evaluation.md#relationship-to-adaptive-rag",
+    "neuroticism_behavioral_constructs.md#relationship-to-the-neuroticism-prediction-model",
+    "worry_future_threat.md#adaptive-question-generation",
+    "social_evaluation.md#behavioral-evidence-representation",
+    "emotional_reactivity.md#emotional-variability"
+   ],
+   "top_score": 0.0972,
+   "rank": null,
+   "design_text_in_top3": 3
+  },
+  {
+   "id": "O03",
+   "style": "no_answer",
+   "variant": "query",
+   "relevant": [],
+   "top_ids": [
+    "repetitive_negative_thinking.md#open-ended-thinking",
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "rumination.md#rumination-and-worry",
+    "worry_future_threat.md#persistence",
+    "repetitive_negative_thinking.md#relationship-between-rumination-and-worry"
+   ],
+   "top_score": 0.1285,
+   "rank": null,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "O04",
+   "style": "no_answer",
+   "variant": "query",
+   "relevant": [],
+   "top_ids": [
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "social_evaluation.md#response-to-positive-and-negative-feedback",
+    "social_evaluation.md#post-event-processing",
+    "social_evaluation.md#relationship-to-rumination",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback"
+   ],
+   "top_score": 0.1726,
+   "rank": null,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "O05",
+   "style": "no_answer",
+   "variant": "query",
+   "relevant": [],
+   "top_ids": [
+    "rumination.md#rumination-as-repetitive-thinking",
+    "rumination.md#rumination-and-self-evaluation",
+    "rumination.md#rumination-and-worry",
+    "rumination.md#purpose",
+    "neuroticism_repetitive_thought.md#neuroticism-and-repetitive-thought"
+   ],
+   "top_score": 0.1356,
+   "rank": null,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P01",
+   "style": "objective_plus_reply",
+   "variant": "objective_only",
+   "relevant": [
+    "worry_future_threat.md#controllability-of-worry",
+    "repetitive_negative_thinking.md#controllability",
+    "rumination.md#controllability"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#perceived-ability-to-cope",
+    "worry_future_threat.md#what-is-worry"
+   ],
+   "top_score": 0.7826,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P01",
+   "style": "objective_plus_reply",
+   "variant": "reply_only",
+   "relevant": [
+    "worry_future_threat.md#controllability-of-worry",
+    "repetitive_negative_thinking.md#controllability",
+    "rumination.md#controllability"
+   ],
+   "top_ids": [
+    "social_evaluation.md#example-adaptive-flow",
+    "social_evaluation.md#example",
+    "worry_future_threat.md#perceived-cost-or-severity",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#what-is-worry"
+   ],
+   "top_score": 0.4151,
+   "rank": null,
+   "design_text_in_top3": 2
+  },
+  {
+   "id": "P01",
+   "style": "objective_plus_reply",
+   "variant": "combined",
+   "relevant": [
+    "worry_future_threat.md#controllability-of-worry",
+    "repetitive_negative_thinking.md#controllability",
+    "rumination.md#controllability"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#what-is-worry",
+    "worry_future_threat.md#purpose"
+   ],
+   "top_score": 0.5654,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P02",
+   "style": "objective_plus_reply",
+   "variant": "objective_only",
+   "relevant": [
+    "worry_future_threat.md#persistence",
+    "repetitive_negative_thinking.md#persistence",
+    "rumination.md#persistence"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#persistence",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#repetitive-negative-thought-intrusions"
+   ],
+   "top_score": 0.6828,
+   "rank": 3,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P02",
+   "style": "objective_plus_reply",
+   "variant": "reply_only",
+   "relevant": [
+    "worry_future_threat.md#persistence",
+    "repetitive_negative_thinking.md#persistence",
+    "rumination.md#persistence"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#what-is-worry",
+    "worry_future_threat.md#purpose",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#relationship-with-neuroticism"
+   ],
+   "top_score": 0.3587,
+   "rank": null,
+   "design_text_in_top3": 2
+  },
+  {
+   "id": "P02",
+   "style": "objective_plus_reply",
+   "variant": "combined",
+   "relevant": [
+    "worry_future_threat.md#persistence",
+    "repetitive_negative_thinking.md#persistence",
+    "rumination.md#persistence"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#what-is-worry",
+    "worry_future_threat.md#persistence"
+   ],
+   "top_score": 0.541,
+   "rank": 5,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P03",
+   "style": "objective_plus_reply",
+   "variant": "objective_only",
+   "relevant": [
+    "rumination.md#trigger-or-context",
+    "rumination.md#post-event-rumination"
+   ],
+   "top_ids": [
+    "rumination.md#rumination-as-repetitive-thinking",
+    "rumination.md#rumination-and-worry",
+    "rumination.md#interpretation",
+    "rumination.md#trigger-or-context",
+    "rumination.md#rumination-and-self-evaluation"
+   ],
+   "top_score": 0.7701,
+   "rank": 4,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P03",
+   "style": "objective_plus_reply",
+   "variant": "reply_only",
+   "relevant": [
+    "rumination.md#trigger-or-context",
+    "rumination.md#post-event-rumination"
+   ],
+   "top_ids": [
+    "social_evaluation.md#post-event-processing",
+    "repetitive_negative_thinking.md#repetition",
+    "repetitive_negative_thinking.md#relationship-between-rumination-and-worry",
+    "rumination.md#post-event-rumination",
+    "rumination.md#trigger-or-context"
+   ],
+   "top_score": 0.3818,
+   "rank": 4,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P03",
+   "style": "objective_plus_reply",
+   "variant": "combined",
+   "relevant": [
+    "rumination.md#trigger-or-context",
+    "rumination.md#post-event-rumination"
+   ],
+   "top_ids": [
+    "rumination.md#rumination-as-repetitive-thinking",
+    "rumination.md#rumination-and-worry",
+    "rumination.md#trigger-or-context",
+    "rumination.md#purpose",
+    "rumination.md#rumination-and-self-evaluation"
+   ],
+   "top_score": 0.5782,
+   "rank": 3,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P04",
+   "style": "objective_plus_reply",
+   "variant": "objective_only",
+   "relevant": [
+    "emotional_reactivity.md#recovery-after-emotional-events"
+   ],
+   "top_ids": [
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "neuroticism_behavioral_constructs.md#evidence-attributes",
+    "emotional_reactivity.md#emotional-persistence",
+    "emotional_reactivity.md#relationship-with-repetitive-negative-thinking",
+    "emotional_reactivity.md#subjective-emotional-experience"
+   ],
+   "top_score": 0.6032,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P04",
+   "style": "objective_plus_reply",
+   "variant": "reply_only",
+   "relevant": [
+    "emotional_reactivity.md#recovery-after-emotional-events"
+   ],
+   "top_ids": [
+    "social_evaluation.md#criticism-sensitivity",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback",
+    "emotional_reactivity.md#safety-and-interpretation",
+    "emotional_reactivity.md#what-rag-should-and-should-not-do",
+    "rumination.md#rumination-and-self-evaluation"
+   ],
+   "top_score": 0.4853,
+   "rank": null,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P04",
+   "style": "objective_plus_reply",
+   "variant": "combined",
+   "relevant": [
+    "emotional_reactivity.md#recovery-after-emotional-events"
+   ],
+   "top_ids": [
+    "social_evaluation.md#criticism-sensitivity",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback",
+    "neuroticism_behavioral_constructs.md#evidence-attributes",
+    "emotional_reactivity.md#recovery-after-emotional-events",
+    "emotional_reactivity.md#emotional-persistence"
+   ],
+   "top_score": 0.4432,
+   "rank": 4,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P05",
+   "style": "objective_plus_reply",
+   "variant": "objective_only",
+   "relevant": [
+    "social_evaluation.md#social-avoidance"
+   ],
+   "top_ids": [
+    "social_evaluation.md#social-avoidance",
+    "social_evaluation.md#perceived-social-judgment",
+    "social_evaluation.md#behavioral-evidence-representation",
+    "social_evaluation.md#negative-social-expectations",
+    "social_evaluation.md#response-to-positive-and-negative-feedback"
+   ],
+   "top_score": 0.7384,
+   "rank": 1,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P05",
+   "style": "objective_plus_reply",
+   "variant": "reply_only",
+   "relevant": [
+    "social_evaluation.md#social-avoidance"
+   ],
+   "top_ids": [
+    "social_evaluation.md#perceived-social-judgment",
+    "social_evaluation.md#social-avoidance",
+    "social_evaluation.md#negative-social-expectations",
+    "social_evaluation.md#purpose",
+    "emotional_reactivity.md#relationship-with-social-evaluation"
+   ],
+   "top_score": 0.5332,
+   "rank": 2,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P05",
+   "style": "objective_plus_reply",
+   "variant": "combined",
+   "relevant": [
+    "social_evaluation.md#social-avoidance"
+   ],
+   "top_ids": [
+    "social_evaluation.md#social-avoidance",
+    "social_evaluation.md#perceived-social-judgment",
+    "social_evaluation.md#negative-social-expectations",
+    "social_evaluation.md#emotional-reactivity-to-social-feedback",
+    "social_evaluation.md#criticism-sensitivity"
+   ],
+   "top_score": 0.6354,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P06",
+   "style": "objective_plus_reply",
+   "variant": "objective_only",
+   "relevant": [
+    "emotional_reactivity.md#emotional-intensity"
+   ],
+   "top_ids": [
+    "social_evaluation.md#emotional-reactivity-to-social-feedback",
+    "social_evaluation.md#distinguishing-different-social-evaluation-patterns",
+    "social_evaluation.md#response-to-positive-and-negative-feedback",
+    "emotional_reactivity.md#emotional-intensity",
+    "social_evaluation.md#perceived-social-judgment"
+   ],
+   "top_score": 0.568,
+   "rank": 4,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P06",
+   "style": "objective_plus_reply",
+   "variant": "reply_only",
+   "relevant": [
+    "emotional_reactivity.md#emotional-intensity"
+   ],
+   "top_ids": [
+    "rumination.md#rumination-as-repetitive-thinking",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors",
+    "neuroticism_behavioral_constructs.md#anger-and-irritability",
+    "emotional_reactivity.md#safety-and-interpretation",
+    "emotional_reactivity.md#emotional-persistence"
+   ],
+   "top_score": 0.3441,
+   "rank": null,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P06",
+   "style": "objective_plus_reply",
+   "variant": "combined",
+   "relevant": [
+    "emotional_reactivity.md#emotional-intensity"
+   ],
+   "top_ids": [
+    "social_evaluation.md#emotional-reactivity-to-social-feedback",
+    "social_evaluation.md#distinguishing-different-social-evaluation-patterns",
+    "emotional_reactivity.md#emotional-intensity",
+    "emotional_reactivity.md#negative-emotional-reactivity",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors"
+   ],
+   "top_score": 0.4595,
+   "rank": 3,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P07",
+   "style": "objective_plus_reply",
+   "variant": "objective_only",
+   "relevant": [
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "repetitive_negative_thinking.md#repetition",
+    "neuroticism_repetitive_thought.md#exposure-to-repetitive-thought"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#what-is-worry",
+    "worry_future_threat.md#persistence"
+   ],
+   "top_score": 0.703,
+   "rank": null,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P07",
+   "style": "objective_plus_reply",
+   "variant": "reply_only",
+   "relevant": [
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "repetitive_negative_thinking.md#repetition",
+    "neuroticism_repetitive_thought.md#exposure-to-repetitive-thought"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#negative-outcome-chains",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#example-of-adaptive-assessment",
+    "worry_future_threat.md#controllability-of-worry"
+   ],
+   "top_score": 0.5398,
+   "rank": null,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P07",
+   "style": "objective_plus_reply",
+   "variant": "combined",
+   "relevant": [
+    "worry_future_threat.md#repetitive-negative-thought-intrusions",
+    "repetitive_negative_thinking.md#repetition",
+    "neuroticism_repetitive_thought.md#exposure-to-repetitive-thought"
+   ],
+   "top_ids": [
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#safety-and-interpretation",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "worry_future_threat.md#what-is-worry",
+    "worry_future_threat.md#negative-outcome-chains"
+   ],
+   "top_score": 0.6186,
+   "rank": null,
+   "design_text_in_top3": 1
+  },
+  {
+   "id": "P08",
+   "style": "objective_plus_reply",
+   "variant": "objective_only",
+   "relevant": [
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress"
+   ],
+   "top_ids": [
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors",
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "neuroticism_overview.md#emotional-reactivity-and-vulnerability",
+    "worry_future_threat.md#controllability-of-worry"
+   ],
+   "top_score": 0.6121,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P08",
+   "style": "objective_plus_reply",
+   "variant": "reply_only",
+   "relevant": [
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress"
+   ],
+   "top_ids": [
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress",
+    "worry_future_threat.md#future-oriented-negative-thinking",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors",
+    "worry_future_threat.md#negative-outcome-chains",
+    "worry_future_threat.md#safety-and-interpretation"
+   ],
+   "top_score": 0.4615,
+   "rank": 1,
+   "design_text_in_top3": 0
+  },
+  {
+   "id": "P08",
+   "style": "objective_plus_reply",
+   "variant": "combined",
+   "relevant": [
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress"
+   ],
+   "top_ids": [
+    "neuroticism_behavioral_constructs.md#vulnerability-under-stress",
+    "emotional_reactivity.md#emotional-reactivity-to-stressors",
+    "neuroticism_repetitive_thought.md#functional-impact",
+    "worry_future_threat.md#controllability-of-worry",
+    "worry_future_threat.md#perceived-ability-to-cope"
+   ],
+   "top_score": 0.5519,
+   "rank": 1,
+   "design_text_in_top3": 0
+  }
+ ]
+}

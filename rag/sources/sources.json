@@ -118,5 +118,98 @@
     ],
     "usage": "knowledge_base",
     "status": "selected"
+  },
+  {
+    "id": "SRC009",
+    "title": "Neuroticism and common mental disorders: Meaning and utility of a complex relationship",
+    "author": "Ormel, Jeronimus, Kotov, Riese, Bos, Hankin, Rosmalen and Oldehinkel (2013)",
+    "source_type": "open_access_research",
+    "license": "open_access",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4382368",
+    "topics": [
+      "neuroticism",
+      "stress_vulnerability",
+      "coping"
+    ],
+    "usage": "knowledge_base",
+    "status": "selected",
+    "used_in": "stress_vulnerability.md"
+  },
+  {
+    "id": "SRC010",
+    "title": "The origins of neuroticism",
+    "author": "Barlow, Ellard, Sauer-Zavala, Bullis and Carl (2014)",
+    "source_type": "journal_article",
+    "license": "check_license",
+    "url": "https://doi.org/10.1177/1745691614544528",
+    "topics": [
+      "neuroticism",
+      "stress_reactivity",
+      "controllability",
+      "recovery"
+    ],
+    "usage": "knowledge_base",
+    "status": "selected",
+    "used_in": "stress_vulnerability.md"
+  },
+  {
+    "id": "SRC011",
+    "title": "Personality and physiological reactions to acute psychological stress",
+    "author": "Bibbey, Carroll, Roseboom, Phillips and de Rooij (2013)",
+    "source_type": "open_access_research",
+    "license": "CC BY 3.0",
+    "url": "https://dspace.stir.ac.uk/handle/1893/32745",
+    "topics": [
+      "neuroticism",
+      "stress_reactivity"
+    ],
+    "usage": "knowledge_base",
+    "status": "selected",
+    "used_in": "stress_vulnerability.md"
+  },
+  {
+    "id": "SRC012",
+    "title": "State of the art of the literature on definitions of self-criticism: a meta-review",
+    "author": "Zaccari, Mancini and Rogier (2024)",
+    "source_type": "open_access_research",
+    "license": "CC BY",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10910096",
+    "topics": [
+      "self_criticism",
+      "negative_self_evaluation"
+    ],
+    "usage": "knowledge_base",
+    "status": "selected",
+    "used_in": "negative_self_evaluation.md"
+  },
+  {
+    "id": "SRC013",
+    "title": "Self-esteem and self-compassion: a narrative review and meta-analysis on their links to psychological problems and well-being",
+    "author": "Muris and Otgaar (2023)",
+    "source_type": "open_access_research",
+    "license": "open_access",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10406111",
+    "topics": [
+      "self_esteem",
+      "negative_self_evaluation"
+    ],
+    "usage": "knowledge_base",
+    "status": "selected",
+    "used_in": "negative_self_evaluation.md"
+  },
+  {
+    "id": "SRC014",
+    "title": "Relationship of core self-evaluations traits (self-esteem, generalized self-efficacy, locus of control, and emotional stability) with job satisfaction and job performance: a meta-analysis",
+    "author": "Judge and Bono (2001)",
+    "source_type": "journal_article",
+    "license": "check_license",
+    "url": "https://doi.org/10.1037/0021-9010.86.1.80",
+    "topics": [
+      "core_self_evaluations",
+      "neuroticism"
+    ],
+    "usage": "knowledge_base",
+    "status": "selected",
+    "used_in": "negative_self_evaluation.md"
   }
 ]

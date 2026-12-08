@@ -21,6 +21,7 @@ from rag.assessment.assessment_state import create_assessment_state
 from rag.assessment.conversation_engine import (
     OPENING_QUESTION,
     assistant_turn,
+    ensure_conversation_fields,
     process_user_response,
 )
 
@@ -40,36 +41,13 @@ FINISHED_MESSAGE = "This assessment has finished. Thank you."
 # drifts from it (e.g. "Assistant" vs "assistant").
 ASSISTANT_ROLE = assistant_turn(OPENING_QUESTION).get("role", "Assistant")
 
-# Conversation fields this service and the engine rely on.
-# Defined in one place and added to any state that lacks them.
-CONVERSATION_DEFAULTS = {
-    "awaiting_continue_confirmation": False,
-    "exit_requested": False,
-    "termination_reason": None,
-    "initial_clarification_attempted": False,
-    "finished": False,
-    "closing_message": None,
-    "skipped_objectives": [],
-}
+# Conversation fields (CONVERSATION_DEFAULTS) are defined once, in
+# conversation_engine.py, and added by ensure_conversation_fields().
 
 
 # ============================================================
 # Helpers
 # ============================================================
-
-def _ensure_conversation_fields(state):
-    """Add any missing conversation fields with their defaults."""
-
-    conversation = state["conversation"]
-
-    for key, default in CONVERSATION_DEFAULTS.items():
-        conversation.setdefault(key, deepcopy(default))
-
-    conversation.setdefault("history", [])
-    conversation.setdefault("outbox", [])
-
-    return conversation
-
 
 def _is_assistant_turn(turn):
     return (
@@ -109,7 +87,7 @@ def start_conversation():
     """Return (state, opening_question)."""
 
     state = create_assessment_state()
-    conversation = _ensure_conversation_fields(state)
+    conversation = ensure_conversation_fields(state)
 
     conversation["history"] = [assistant_turn(OPENING_QUESTION)]
 
@@ -128,7 +106,7 @@ def handle_message(state, text):
         question     the next thing the chatbot asks (None when finished)
     """
 
-    conversation = _ensure_conversation_fields(state)
+    conversation = ensure_conversation_fields(state)
 
     # --------------------------------------------------------
     # 1. Already finished

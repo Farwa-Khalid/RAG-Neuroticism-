@@ -13,7 +13,9 @@ Flow:
 
     Assessment State
           ↓
-    Find missing evidence
+    Find detected constructs
+          ↓
+    Find missing approved evidence (skipping skipped objectives)
           ↓
     Select highest-priority evidence
           ↓
@@ -25,30 +27,42 @@ Flow:
 # 1. Evidence priorities
 # ============================================================
 
+# Lower number = asked earlier.
+# NOTE: "detected" is a flag, not an assessable attribute, so it
+# has no priority here.
 EVIDENCE_PRIORITIES = {
-    "detected": 1,
     "temporal_orientation": 2,
     "trigger": 3,
     "content": 3,
+    "negative_expectation": 3,
+    "self_doubt": 3,
     "frequency": 4,
+    "repetition": 4,
+    "perceived_judgment": 4,
+    "self_criticism": 4,
     "intensity": 5,
+    "criticism_sensitivity": 5,
+    "perceived_inadequacy": 5,
     "persistence": 6,
     "controllability": 7,
     "switching_difficulty": 8,
     "functional_impact": 9,
+    "avoidance": 9,
     "recovery": 10,
     "sensitivity": 11,
-    "repetition": 4,
-    "negative_expectation": 3,
-    "self_doubt": 3,
-    "perceived_judgment": 4,
-    "self_criticism": 4,
-    "criticism_sensitivity": 5,
-    "perceived_inadequacy": 5,
-    "avoidance": 9,
 }
 
-# Tuples keep the question order the same on every run.
+DEFAULT_PRIORITY = 100
+
+
+# ============================================================
+# 2. Approved assessment attributes per construct
+# ============================================================
+
+# The question ORDER comes from EVIDENCE_PRIORITIES.
+# Tuple order is only used to break ties between attributes that
+# have the same priority (Python's sort is stable). Tuples are used
+# instead of sets so that tie-breaking is the same on every run.
 ASSESSMENT_ATTRIBUTES = {
 
     "worry": (
@@ -114,243 +128,335 @@ ASSESSMENT_ATTRIBUTES = {
     ),
 }
 
+BROAD_CONSTRUCT = "repetitive_negative_thinking"
 
+# Every construct except the broad fallback counts as "specific".
+SPECIFIC_CONSTRUCTS = frozenset(
+    construct
+    for construct in ASSESSMENT_ATTRIBUTES
+    if construct != BROAD_CONSTRUCT
+)
 
-CONSTRUCT_SPECIFICITY = {
-    "social_evaluation": 1,
-    "rumination": 1,
-    "emotional_reactivity": 1,
-    "stress_vulnerability": 1,
-    "negative_self_evaluation": 1,
-
-    "worry": 2,
-
-    "repetitive_negative_thinking": 3,
-}
 
 # ============================================================
-# 2. Construct-specific priorities
+# 3. Construct order (single source of truth)
 # ============================================================
 
-CONSTRUCT_PRIORITY = {
-    # Specific forms of repetitive negative thinking
-    "worry": 1,
+# Lower number = explored first. Constructs with the same number
+# keep the order they appear in the assessment state.
+#
+# This reproduces the ordering the previous version actually ran
+# with (specificity first, then priority), so baseline results do
+# not change. To explore worry/rumination first instead, give worry
+# a 1 and move the four domain constructs to 2.
+CONSTRUCT_ORDER = {
     "rumination": 1,
 
-    # More specific behavioral domains
     "social_evaluation": 2,
     "emotional_reactivity": 2,
     "stress_vulnerability": 2,
     "negative_self_evaluation": 2,
 
-    # Broad cross-cutting construct
-    "repetitive_negative_thinking": 3,
+    "worry": 3,
+
+    # Broad cross-cutting construct, always last.
+    "repetitive_negative_thinking": 4,
 }
 
 
 # ============================================================
-# 3. Find missing evidence
+# 4. Shared helpers
 # ============================================================
 
-def find_missing_evidence(state):
-    """
-    Find attributes that are still unknown.
+def _approved_attributes(construct):
+    """Return the approved attribute tuple for a construct."""
+    return ASSESSMENT_ATTRIBUTES.get(construct, ())
 
-    None means that we do not currently have evidence
-    about that attribute.
+
+def _missing_record(construct, attribute):
+    """Build one missing-evidence record."""
+    return {
+        "construct": construct,
+        "attribute": attribute,
+        "priority": EVIDENCE_PRIORITIES.get(attribute, DEFAULT_PRIORITY),
+        "construct_priority": CONSTRUCT_ORDER.get(construct, DEFAULT_PRIORITY),
+    }
+
+
+def _skipped_objectives(state):
+    """Return the set of skipped 'construct.attribute' keys."""
+    conversation = state.get("conversation", {})
+    return set(conversation.get("skipped_objectives", []))
+
+
+# ============================================================
+# 5. Find missing evidence
+# ============================================================
+
+def find_missing_evidence(state, construct=None):
+    """
+    Find approved attributes that are still unknown.
+
+    None (or a missing key) means we do not currently have
+    evidence about that attribute. Skipped objectives are left out.
+
+    Args:
+        state: the assessment state.
+        construct: optional; only check this one construct.
 
     Returns:
-        List of dictionaries describing missing evidence.
+        List of missing-evidence records.
     """
+
+    constructs = state.get("constructs", {})
+    skipped = _skipped_objectives(state)
+
+    names = [construct] if construct is not None else list(constructs)
 
     missing = []
 
-    constructs = state.get("constructs", {})
+    for name in names:
 
-    for construct, attributes in constructs.items():
+        attributes = constructs.get(name, {})
 
-        for attribute, value in attributes.items():
+        for attribute in _approved_attributes(name):
 
-            if value is None:
+            if f"{name}.{attribute}" in skipped:
+                continue
 
-                missing.append({
-                    "construct": construct,
-                    "attribute": attribute,
-                    "priority": EVIDENCE_PRIORITIES.get(
-                        attribute,
-                        100
-                    ),
-                    "construct_priority": CONSTRUCT_PRIORITY.get(
-                        construct,
-                        100
-                    ),
-                })
+            if attributes.get(attribute) is None:
+                missing.append(_missing_record(name, attribute))
 
     return missing
 
 
 # ============================================================
-# 4. Sort missing evidence
+# 6. Sort missing evidence
 # ============================================================
 
 def rank_missing_evidence(missing):
     """
     Rank missing evidence according to:
 
-        1. Construct importance
-        2. Attribute importance
+        1. Construct order
+        2. Attribute priority
 
-    Lower numbers mean higher priority.
+    Lower numbers mean higher priority. The sort is stable, so
+    ties keep their incoming order.
     """
 
     return sorted(
         missing,
         key=lambda item: (
             item["construct_priority"],
-            item["priority"]
-        )
+            item["priority"],
+        ),
     )
 
 
 # ============================================================
-# 5. Select next evidence objective
+# 7. Detect constructs
 # ============================================================
 
-def select_next_evidence(state):
+def find_detected_constructs(state):
     """
-    Select the highest-priority missing core assessment attribute.
+    Return the constructs that should be assessed, in the order
+    they should be explored.
 
-    Only attributes listed in ASSESSMENT_ATTRIBUTES are eligible.
-    Optional state attributes are ignored.
+    A construct counts as detected when:
+        - detected is True, or
+        - detected is not explicitly False AND at least one
+          approved attribute already has evidence.
 
-    Objectives already recorded in conversation["skipped_objectives"]
-    are ignored without changing their actual evidence values.
+    The broad RNT construct is dropped when any specific
+    construct is detected.
     """
 
     constructs = state.get("constructs", {})
-    conversation = state.get("conversation", {})
-
-    skipped_objectives = set(
-        conversation.get("skipped_objectives", [])
-    )
 
     detected_constructs = []
 
-    # 1. Find confirmed constructs or constructs
-    # with established assessment evidence.
     for construct, attributes in constructs.items():
 
         detected = attributes.get("detected")
 
-        approved_attributes = ASSESSMENT_ATTRIBUTES.get(
-            construct,
-            ()
-        )
-
         has_known_evidence = any(
             attributes.get(attribute) is not None
-            for attribute in approved_attributes
+            for attribute in _approved_attributes(construct)
         )
 
-        if detected is True:
+        if detected is True or (detected is not False and has_known_evidence):
             detected_constructs.append(construct)
 
-        elif detected is not False and has_known_evidence:
-            detected_constructs.append(construct)
-
-    # 2. Ignore broad RNT when a specific construct exists.
-    specific_constructs = {
-        "worry",
-        "rumination",
-        "emotional_reactivity",
-        "social_evaluation",
-        "stress_vulnerability",
-        "negative_self_evaluation",
-    }
-
-    if any(
-        construct in detected_constructs
-        for construct in specific_constructs
-    ):
+    if any(c in SPECIFIC_CONSTRUCTS for c in detected_constructs):
         detected_constructs = [
-            construct
-            for construct in detected_constructs
-            if construct != "repetitive_negative_thinking"
+            c for c in detected_constructs if c != BROAD_CONSTRUCT
         ]
 
-    # 3. Stop if nothing has been detected.
-    if not detected_constructs:
-        return None
-
-    # 4. Rank constructs by specificity and priority.
     detected_constructs.sort(
-        key=lambda construct: (
-            CONSTRUCT_SPECIFICITY.get(construct, 100),
-            CONSTRUCT_PRIORITY.get(construct, 100),
-        )
+        key=lambda c: CONSTRUCT_ORDER.get(c, DEFAULT_PRIORITY)
     )
 
-    # 5. Find missing approved assessment attributes.
-    for construct in detected_constructs:
+    return detected_constructs
 
-        attributes = constructs[construct]
 
-        # Only explicitly approved attributes can be assessed.
-        approved_attributes = ASSESSMENT_ATTRIBUTES.get(
-            construct,
-            set()
-        )
+# ============================================================
+# 8. Select next evidence objective
+# ============================================================
 
-        missing_attributes = []
+def select_next_evidence(state):
+    """
+    Select the highest-priority missing approved attribute.
 
-        for attribute in approved_attributes:
+    Constructs are finished one at a time, in CONSTRUCT_ORDER.
+    Skipped objectives are ignored without changing their values.
 
-            value = attributes.get(attribute)
+    Returns:
+        A missing-evidence record with an "objective" description,
+        or None if nothing is left to ask.
+    """
 
-            objective_key = f"{construct}.{attribute}"
+    for construct in find_detected_constructs(state):
 
-            # Ignore objectives already skipped.
-            if objective_key in skipped_objectives:
-                continue
+        missing = find_missing_evidence(state, construct=construct)
 
-            # None means evidence has not been established.
-            if value is None:
-                missing_attributes.append({
-                    "construct": construct,
-                    "attribute": attribute,
-                    "priority": EVIDENCE_PRIORITIES.get(
-                        attribute, 100
-                    ),
-                    "construct_priority": CONSTRUCT_PRIORITY.get(
-                        construct, 100
-                    ),
-                })
-
-        # 6. Select the highest-priority missing attribute.
-        if missing_attributes:
-            ranked = rank_missing_evidence(
-                missing_attributes
-            )
-
-            selected = ranked[0]
-
-            selected["objective"] = describe_evidence_objective(
-                selected
-            )
-
+        if missing:
+            selected = rank_missing_evidence(missing)[0]
+            selected["objective"] = describe_evidence_objective(selected)
             return selected
 
-    # No eligible missing objectives remain.
     return None
 
-    # --------------------------------------------------------
-    # 7. No missing evidence
-    # --------------------------------------------------------
 
-    return None
 # ============================================================
-# 6. Human-readable objective
+# 9. Human-readable objective
 # ============================================================
+
+OBJECTIVE_DESCRIPTIONS = {
+
+    # --- worry ---
+    ("worry", "temporal_orientation"):
+        "Determine whether the worry is mainly about the past, present, or future.",
+    ("worry", "content"):
+        "Clarify what the person is worrying about.",
+    ("worry", "repetition"):
+        "Determine whether the same worry or thought keeps returning.",
+    ("worry", "frequency"):
+        "Determine how often the worry occurs.",
+    ("worry", "persistence"):
+        "Determine how long the worry tends to continue.",
+    ("worry", "controllability"):
+        "Determine how easy or difficult it is to control the worry.",
+
+    # Not in ASSESSMENT_ATTRIBUTES yet; kept for future expansion.
+    ("worry", "trigger"):
+        "Identify what typically triggers the worry.",
+    ("worry", "intensity"):
+        "Determine how intense the worry feels.",
+    ("worry", "functional_impact"):
+        "Determine whether the worry interferes with daily functioning.",
+    ("worry", "switching_difficulty"):
+        "Determine how easily the person can shift attention away from the worry.",
+    ("worry", "perceived_likelihood"):
+        "Explore how likely the person believes the feared outcome is.",
+    ("worry", "perceived_severity"):
+        "Explore how serious the person believes the feared outcome would be.",
+    ("worry", "perceived_coping"):
+        "Explore how capable the person feels of handling the feared outcome.",
+    ("worry", "negative_outcome"):
+        "Identify the negative outcome the person is concerned might happen.",
+
+    # --- rumination ---
+    ("rumination", "temporal_orientation"):
+        "Determine whether the repeated thinking is mainly about the past, present, or future.",
+    ("rumination", "content"):
+        "Clarify what the repeated thinking is about.",
+    ("rumination", "repetition"):
+        "Determine whether the same thought or memory keeps returning.",
+    ("rumination", "frequency"):
+        "Determine how often the repeated thinking occurs.",
+    ("rumination", "persistence"):
+        "Determine how long the repeated thinking continues.",
+    ("rumination", "controllability"):
+        "Determine how difficult it is to stop the repeated thinking.",
+
+    # Not in ASSESSMENT_ATTRIBUTES yet.
+    ("rumination", "trigger"):
+        "Identify what event or situation usually starts the rumination.",
+
+    # --- emotional_reactivity ---
+    ("emotional_reactivity", "trigger"):
+        "Identify situations that produce strong emotional reactions.",
+    ("emotional_reactivity", "sensitivity"):
+        "Determine how easily the person experiences strong emotional reactions compared with their usual responses.",
+    ("emotional_reactivity", "intensity"):
+        "Determine how strongly the person reacts emotionally.",
+    ("emotional_reactivity", "persistence"):
+        "Determine how long the emotional reaction tends to continue.",
+    ("emotional_reactivity", "controllability"):
+        "Determine how difficult it is to manage the emotional reaction.",
+    ("emotional_reactivity", "recovery"):
+        "Determine how quickly the person returns to their normal emotional state.",
+    ("emotional_reactivity", "functional_impact"):
+        "Determine whether emotional reactions interfere with daily functioning.",
+
+    # --- social_evaluation ---
+    ("social_evaluation", "negative_expectation"):
+        "Determine whether the person expects negative judgment from others.",
+    ("social_evaluation", "perceived_judgment"):
+        "Determine whether the person feels that others are judging them.",
+    ("social_evaluation", "criticism_sensitivity"):
+        "Determine how strongly criticism affects the person.",
+    ("social_evaluation", "persistence"):
+        "Determine how long the concern about being judged continues.",
+    ("social_evaluation", "controllability"):
+        "Determine how difficult it is to manage the concern about being judged.",
+    ("social_evaluation", "avoidance"):
+        "Determine whether fear of judgment causes avoidance.",
+
+    # --- stress_vulnerability ---
+    ("stress_vulnerability", "trigger"):
+        "Identify situations or demands that bring on stress.",
+    ("stress_vulnerability", "persistence"):
+        "Determine how long the stress tends to continue.",
+    ("stress_vulnerability", "recovery"):
+        "Determine how quickly the person recovers after stressful situations.",
+    ("stress_vulnerability", "functional_impact"):
+        "Determine whether stress interferes with daily functioning.",
+
+    # Not in ASSESSMENT_ATTRIBUTES yet.
+    ("stress_vulnerability", "perceived_stress"):
+        "Determine how strongly stressful situations are experienced.",
+    ("stress_vulnerability", "perceived_coping"):
+        "Determine how capable the person feels of coping with stress.",
+
+    # --- negative_self_evaluation ---
+    ("negative_self_evaluation", "self_doubt"):
+        "Determine whether the person doubts their own abilities.",
+    ("negative_self_evaluation", "self_criticism"):
+        "Determine how strongly the person criticizes themselves.",
+    ("negative_self_evaluation", "perceived_inadequacy"):
+        "Determine whether the person frequently feels inadequate.",
+    ("negative_self_evaluation", "persistence"):
+        "Determine how long the self-critical thoughts continue.",
+    ("negative_self_evaluation", "controllability"):
+        "Determine how difficult it is to manage the self-critical thoughts.",
+    ("negative_self_evaluation", "functional_impact"):
+        "Determine whether self-critical thoughts interfere with daily functioning.",
+
+    # --- repetitive_negative_thinking ---
+    ("repetitive_negative_thinking", "repetition"):
+        "Determine whether the same negative thoughts keep returning.",
+    ("repetitive_negative_thinking", "persistence"):
+        "Determine how long the repetitive negative thinking continues.",
+    ("repetitive_negative_thinking", "controllability"):
+        "Determine how difficult it is to control the repetitive negative thinking.",
+    ("repetitive_negative_thinking", "switching_difficulty"):
+        "Determine how difficult it is to shift attention away from the negative thoughts.",
+    ("repetitive_negative_thinking", "functional_impact"):
+        "Determine whether repetitive negative thinking interferes with daily functioning.",
+}
+
 
 def describe_evidence_objective(objective):
     """
@@ -366,171 +472,15 @@ def describe_evidence_objective(objective):
     construct = objective["construct"]
     attribute = objective["attribute"]
 
-    descriptions = {
-
-        ("worry", "temporal_orientation"):
-            "Determine whether the worry is mainly about the past, present, or future.",
-
-        ("worry", "trigger"):
-            "Identify what typically triggers the worry.",
-
-        ("worry", "frequency"):
-            "Determine how often the worry occurs.",
-
-        ("worry", "intensity"):
-            "Determine how intense the worry feels.",
-
-        ("worry", "persistence"):
-            "Determine how long the worry tends to continue.",
-
-        ("worry", "controllability"):
-            "Determine how easy or difficult it is to control the worry.",
-
-        ("worry", "functional_impact"):
-            "Determine whether the worry interferes with daily functioning.",
-
-        ("worry", "switching_difficulty"):
-    "Determine how easily the person can shift attention away from the worry.",
-
-        ("worry", "perceived_likelihood"):
-            "Explore how likely the person believes the feared outcome is.",
-
-        ("worry", "perceived_severity"):
-            "Explore how serious the person believes the feared outcome would be.",
-
-        ("worry", "perceived_coping"):
-            "Explore how capable the person feels of handling the feared outcome.",
-
-        ("worry", "negative_outcome"):
-            "Identify the negative outcome the person is concerned might happen.",
-
-        ("worry", "content"):
-            "Clarify what the person is worrying about.",
-
-        ("worry", "repetition"):
-            "Determine whether the same worry or thought keeps returning.",
-
-        ("rumination", "content"):
-            "Clarify what the repeated thinking is about.",
-
-        ("rumination", "repetition"):
-            "Determine whether the same thought or memory keeps returning.",
-
-        ("rumination", "temporal_orientation"):
-            "Determine whether the repeated thinking is mainly about the past, present, or future.",
-
-        ("emotional_reactivity", "controllability"):
-            "Determine how difficult it is to manage the emotional reaction.",
-
-        ("emotional_reactivity", "persistence"):
-            "Determine how long the emotional reaction tends to continue.",
-
-        ("emotional_reactivity", "functional_impact"):
-            "Determine whether emotional reactions interfere with daily functioning.",
-
-        ("stress_vulnerability", "trigger"):
-            "Identify situations or demands that bring on stress.",
-
-        ("stress_vulnerability", "persistence"):
-            "Determine how long the stress tends to continue.",
-
-        ("stress_vulnerability", "functional_impact"):
-            "Determine whether stress interferes with daily functioning.",
-
-        ("rumination", "trigger"):
-            "Identify what event or situation usually starts the rumination.",
-
-        ("rumination", "persistence"):
-            "Determine how long the repeated thinking continues.",
-
-        ("rumination", "frequency"):
-            "Determine how often the repeated thinking occurs.",
-
-        ("rumination", "controllability"):
-            "Determine how difficult it is to stop the repeated thinking.",
-
-        ("emotional_reactivity", "trigger"):
-            "Identify situations that produce strong emotional reactions.",
-
-        ("emotional_reactivity", "intensity"):
-            "Determine how strongly the person reacts emotionally.",
-
-        ("emotional_reactivity", "recovery"):
-            "Determine how quickly the person returns to their normal emotional state.",
-        ("emotional_reactivity", "sensitivity"):
-            "Determine how easily the person experiences strong emotional reactions compared with their usual responses.",
-
-        ("social_evaluation", "perceived_judgment"):
-            "Determine whether the person feels that others are judging them.",
-
-        ("social_evaluation", "persistence"):
-            "Determine how long the concern about being judged continues.",
-
-        ("social_evaluation", "controllability"):
-            "Determine how difficult it is to manage the concern about being judged.",
-
-        ("negative_self_evaluation", "persistence"):
-            "Determine how long the self-critical thoughts continue.",
-
-        ("negative_self_evaluation", "controllability"):
-            "Determine how difficult it is to manage the self-critical thoughts.",
-
-        ("negative_self_evaluation", "functional_impact"):
-            "Determine whether self-critical thoughts interfere with daily functioning.",
-
-        ("repetitive_negative_thinking", "repetition"):
-            "Determine whether the same negative thoughts keep returning.",
-
-        ("repetitive_negative_thinking", "persistence"):
-            "Determine how long the repetitive negative thinking continues.",
-
-        ("repetitive_negative_thinking", "controllability"):
-            "Determine how difficult it is to control the repetitive negative thinking.",
-
-        ("repetitive_negative_thinking", "switching_difficulty"):
-            "Determine how difficult it is to shift attention away from the negative thoughts.",
-
-        ("repetitive_negative_thinking", "functional_impact"):
-            "Determine whether repetitive negative thinking interferes with daily functioning.",
-
-        ("social_evaluation", "negative_expectation"):
-            "Determine whether the person expects negative judgment from others.",
-
-        ("social_evaluation", "criticism_sensitivity"):
-            "Determine how strongly criticism affects the person.",
-
-        ("social_evaluation", "avoidance"):
-            "Determine whether fear of judgment causes avoidance.",
-
-        ("stress_vulnerability", "perceived_stress"):
-            "Determine how strongly stressful situations are experienced.",
-
-        ("stress_vulnerability", "perceived_coping"):
-            "Determine how capable the person feels of coping with stress.",
-
-        ("stress_vulnerability", "recovery"):
-            "Determine how quickly the person recovers after stressful situations.",
-
-        ("negative_self_evaluation", "self_doubt"):
-            "Determine whether the person doubts their own abilities.",
-
-        ("negative_self_evaluation", "self_criticism"):
-            "Determine how strongly the person criticizes themselves.",
-
-        ("negative_self_evaluation", "perceived_inadequacy"):
-            "Determine whether the person frequently feels inadequate.",
-    }
-
-    return descriptions.get(
+    return OBJECTIVE_DESCRIPTIONS.get(
         (construct, attribute),
-        f"Collect information about {attribute} for {construct}."
+        f"Collect information about {attribute} for {construct}.",
     )
 
 
 # ============================================================
-# 7. Main controller function
+# 10. Main controller function
 # ============================================================
-
 
 def get_next_assessment_objective(state):
     """
@@ -547,12 +497,15 @@ def get_next_assessment_objective(state):
         "construct": objective["construct"],
         "attribute": objective["attribute"],
         "priority": objective["priority"],
-        "objective": describe_evidence_objective(objective),
+        "objective": objective["objective"],
     }
 
+
 # ============================================================
-# 8. Test
+# 11. Test
 # ============================================================
+# Run from the project root:
+#     python -m rag.assessment.<this_module_name>
 
 if __name__ == "__main__":
 

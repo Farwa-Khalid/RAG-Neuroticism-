@@ -33,6 +33,8 @@ EVIDENCE_STATES = {
 # 2. BEHAVIORAL CONSTRUCTS AND THEIR ATTRIBUTES
 # ============================================================
 
+# Every attribute that CAN be stored. The adaptive controller only
+# asks about a subset of these (its ASSESSMENT_ATTRIBUTES).
 CONSTRUCTS = {
 
     "repetitive_negative_thinking": [
@@ -141,9 +143,38 @@ CONFLICT_ATTRIBUTES = {
     "switching_difficulty",
 }
 
+# Attributes the extractor may use to name the current topic,
+# checked in this order.
+TOPIC_ATTRIBUTES = ("content", "trigger", "context")
+
 
 # ============================================================
-# 3. CREATE A NEW ASSESSMENT STATE
+# 3. HELPERS
+# ============================================================
+
+def _is_empty_value(value: Any) -> bool:
+    """
+    True when a value carries no evidence.
+
+    Extractors often return null, "" or [] for fields they found
+    nothing for. These must never overwrite collected evidence.
+    Note: False and 0 ARE evidence (e.g. detected=False).
+    """
+
+    if value is None:
+        return True
+
+    if isinstance(value, str) and not value.strip():
+        return True
+
+    if isinstance(value, (list, dict, tuple, set)) and len(value) == 0:
+        return True
+
+    return False
+
+
+# ============================================================
+# 4. CREATE A NEW ASSESSMENT STATE
 # ============================================================
 
 def create_assessment_state() -> Dict[str, Any]:
@@ -166,12 +197,15 @@ def create_assessment_state() -> Dict[str, Any]:
     return {
         "constructs": constructs,
 
-       "conversation": {
-        "turn_count": 0,
-        "recent_responses": [],
-        "current_topic": None,
-        "current_concern": None,
-    },
+        "conversation": {
+            "turn_count": 0,
+            "recent_responses": [],
+            "current_topic": None,
+            # Construct the current topic belongs to (e.g. "worry").
+            "current_concern": None,
+            # "construct.attribute" keys the controller must not ask again.
+            "skipped_objectives": [],
+        },
 
         "model_output": {
             "neurotic_probability": None,
@@ -184,7 +218,7 @@ def create_assessment_state() -> Dict[str, Any]:
 
 
 # ============================================================
-# 4. VALIDATE CONSTRUCT
+# 5. VALIDATE CONSTRUCT
 # ============================================================
 
 def _validate_construct(construct: str) -> None:
@@ -201,7 +235,7 @@ def _validate_construct(construct: str) -> None:
 
 
 # ============================================================
-# 5. VALIDATE ATTRIBUTE
+# 6. VALIDATE ATTRIBUTE
 # ============================================================
 
 def _validate_attribute(
@@ -224,7 +258,7 @@ def _validate_attribute(
 
 
 # ============================================================
-# 6. UPDATE ONE PIECE OF EVIDENCE
+# 7. UPDATE ONE PIECE OF EVIDENCE
 # ============================================================
 
 def update_evidence(
@@ -238,6 +272,13 @@ def update_evidence(
 ) -> Dict[str, Any]:
     """
     Add or update one behavioral evidence attribute.
+
+    Only "known" evidence is stored in the current state.
+    Uncertain and unknown evidence is kept in evidence_history
+    only, so the adaptive controller still treats it as missing.
+
+    An empty value (None, "", []) can never be "known": it is
+    recorded as "unknown" and the stored value is left unchanged.
     """
 
     # Check that construct + attribute are valid.
@@ -260,10 +301,10 @@ def update_evidence(
                 "confidence must be between 0 and 1."
             )
 
-    # Store the current value.
-    # Store only established evidence in the current assessment state.
-# Uncertain and unknown evidence remains in evidence_history
-# but must not be treated as collected by the adaptive controller.
+    # An empty value is not evidence, so it cannot be "known".
+    if evidence_state == "known" and _is_empty_value(value):
+        evidence_state = "unknown"
+
     conflicts_with = None
 
     if evidence_state == "known":
@@ -300,12 +341,17 @@ def update_evidence(
 
     return state
 
+
+# ============================================================
+# 8. APPLY EXTRACTOR OUTPUT
+# ============================================================
+
 def apply_extracted_evidence(
-    state,
-    extracted_evidence,
-    source_turn=None,
-    confidence=None
-):
+    state: Dict[str, Any],
+    extracted_evidence: Dict[str, Any],
+    source_turn: Optional[int] = None,
+    confidence: Optional[float] = None,
+) -> Dict[str, Any]:
     """
     Add evidence produced by evidence_extractor.py
     into the assessment state.
@@ -323,6 +369,9 @@ def apply_extracted_evidence(
 
         confidence:
             Confidence assigned to the extracted evidence.
+
+    Empty values (None, "", []) are skipped: they mean the
+    extractor found nothing, not that the user said nothing.
 
     Returns:
         Updated assessment state.
@@ -347,6 +396,10 @@ def apply_extracted_evidence(
             if attribute not in CONSTRUCTS[construct]:
                 continue
 
+            # Nothing found for this field: keep existing evidence.
+            if _is_empty_value(value):
+                continue
+
             update_evidence(
                 state=state,
                 construct=construct,
@@ -359,8 +412,9 @@ def apply_extracted_evidence(
 
     return state
 
+
 # ============================================================
-# 7. GET ONE PIECE OF EVIDENCE
+# 9. GET ONE PIECE OF EVIDENCE
 # ============================================================
 
 def get_evidence(
@@ -382,7 +436,14 @@ def get_evidence_state(
     construct: str,
     attribute: str,
 ) -> str:
-    """Return "known", "uncertain" or "unknown" for one attribute."""
+    """
+    Return "known", "uncertain" or "unknown" for one attribute.
+
+    - known:     a value is currently stored.
+    - uncertain: the latest history record for it is uncertain
+                 (hedged answer or conflict).
+    - unknown:   no record, or the latest record is unknown.
+    """
 
     if get_evidence(state, construct, attribute) is not None:
         return "known"
@@ -393,13 +454,20 @@ def get_evidence_state(
             record["construct"] == construct
             and record["attribute"] == attribute
         ):
-            return "uncertain"
+            if record["state"] == "uncertain":
+                return "uncertain"
+
+            if record["state"] == "unknown":
+                return "unknown"
+
+            # A "known" record whose value is no longer stored:
+            # keep looking at older records.
 
     return "unknown"
 
 
 # ============================================================
-# 8. FIND UNKNOWN ATTRIBUTES
+# 10. FIND UNKNOWN ATTRIBUTES
 # ============================================================
 
 def get_unknown_attributes(
@@ -408,6 +476,9 @@ def get_unknown_attributes(
 ) -> Dict[str, list]:
     """
     Find attributes that have not been collected yet.
+
+    Checks the FULL schema (CONSTRUCTS), so the result is broader
+    than what the adaptive controller asks about.
 
     If construct is provided, only that construct is checked.
     """
@@ -427,12 +498,9 @@ def get_unknown_attributes(
     for current_construct in constructs_to_check:
 
         unknown[current_construct] = [
-
             attribute
-
             for attribute, value
             in state["constructs"][current_construct].items()
-
             if value is None
         ]
 
@@ -440,7 +508,7 @@ def get_unknown_attributes(
 
 
 # ============================================================
-# 9. FIND UNCERTAIN EVIDENCE
+# 11. FIND UNCERTAIN EVIDENCE
 # ============================================================
 
 def get_uncertain_attributes(
@@ -451,17 +519,42 @@ def get_uncertain_attributes(
     """
 
     return [
-
         record
-
         for record in state["evidence_history"]
-
         if record["state"] == "uncertain"
     ]
 
 
 # ============================================================
-# 10. ADD USER RESPONSE
+# 12. SKIPPED OBJECTIVES
+# ============================================================
+
+def mark_objective_skipped(
+    state: Dict[str, Any],
+    construct: str,
+    attribute: str,
+) -> Dict[str, Any]:
+    """
+    Record that the user skipped this objective, so the adaptive
+    controller does not ask it again. The evidence value itself
+    is not changed.
+    """
+
+    _validate_attribute(construct, attribute)
+
+    conversation = state["conversation"]
+    skipped = conversation.setdefault("skipped_objectives", [])
+
+    key = f"{construct}.{attribute}"
+
+    if key not in skipped:
+        skipped.append(key)
+
+    return state
+
+
+# ============================================================
+# 13. ADD USER RESPONSE
 # ============================================================
 
 def add_user_response(
@@ -494,39 +587,51 @@ def add_user_response(
 
     # Store the response.
     state["conversation"]["recent_responses"].append({
-
-        "turn":
-            state["conversation"]["turn_count"],
-
-        "text":
-            response,
+        "turn": state["conversation"]["turn_count"],
+        "text": response,
     })
 
     return state
 
 
-def update_conversation_topic(state, extracted_evidence):
+def update_conversation_topic(
+    state: Dict[str, Any],
+    extracted_evidence: Dict[str, Any],
+) -> Dict[str, Any]:
     """
-    Save the latest topic or concern identified by the extractor.
+    Save the latest topic identified by the extractor.
 
-    The stored phrase comes from the user's own response.
-    It is not a diagnosis or an inferred personality trait.
+    current_topic:   the user's own phrase (content/trigger/context).
+    current_concern: the construct that phrase belongs to.
+
+    Neither is a diagnosis or an inferred personality trait.
     """
 
-    for attributes in extracted_evidence.values():
+    if not isinstance(extracted_evidence, dict):
+        return state
 
-        for attribute in ("content", "trigger", "context"):
+    for construct, attributes in extracted_evidence.items():
+
+        if construct not in CONSTRUCTS:
+            continue
+
+        if not isinstance(attributes, dict):
+            continue
+
+        for attribute in TOPIC_ATTRIBUTES:
 
             topic = attributes.get(attribute)
 
             if isinstance(topic, str) and topic.strip():
                 state["conversation"]["current_topic"] = topic.strip()
+                state["conversation"]["current_concern"] = construct
                 return state
 
     return state
 
+
 # ============================================================
-# 11. UPDATE EXISTING ML MODEL OUTPUT
+# 14. UPDATE EXISTING ML MODEL OUTPUT
 # ============================================================
 
 def update_model_output(
@@ -539,38 +644,39 @@ def update_model_output(
     Store the prediction produced by the existing
     neuroticism ML model.
 
+    Only the values that are passed are updated; values left
+    as None keep what is already stored.
+
     This function does NOT calculate the prediction.
     """
 
     values = {
-
-        "neurotic_probability":
-            neurotic_probability,
-
-        "non_neurotic_probability":
-            non_neurotic_probability,
-
-        "confidence":
-            confidence,
+        "neurotic_probability": neurotic_probability,
+        "non_neurotic_probability": non_neurotic_probability,
+        "confidence": confidence,
     }
 
-    for name, value in values.items():
+    provided = {
+        name: value
+        for name, value in values.items()
+        if value is not None
+    }
 
-        if value is not None:
+    for name, value in provided.items():
 
-            if not 0 <= value <= 1:
+        if not 0 <= value <= 1:
 
-                raise ValueError(
-                    f"{name} must be between 0 and 1."
-                )
+            raise ValueError(
+                f"{name} must be between 0 and 1."
+            )
 
-    state["model_output"].update(values)
+    state["model_output"].update(provided)
 
     return state
 
 
 # ============================================================
-# 12. COPY ASSESSMENT STATE
+# 15. COPY ASSESSMENT STATE
 # ============================================================
 
 def copy_assessment_state(
@@ -586,56 +692,49 @@ def copy_assessment_state(
 
 
 # ============================================================
-# 13. BASIC TEST
+# 16. BASIC TEST
 # ============================================================
+# Run from the project root:
+#     python -m rag.assessment.assessment_state
 
 if __name__ == "__main__":
 
-    # Create empty state.
     state = create_assessment_state()
 
     print("Assessment state created.")
+    print("Initial turn count:", state["conversation"]["turn_count"])
 
-    print(
-        "Initial turn count:",
-        state["conversation"]["turn_count"]
-    )
-
-    # Simulate first user response.
+    # Turn 1
     add_user_response(
         state,
         "I keep worrying that I might fail my presentation."
     )
 
-    # Add evidence extracted from that response.
-    update_evidence(
-        state=state,
-        construct="worry",
-        attribute="detected",
-        value=True,
-        evidence_state="known",
-        source_turn=1,
-        confidence=0.96,
+    extracted = {
+        "worry": {
+            "detected": True,
+            "temporal_orientation": "future",
+            "negative_outcome": "presentation failure",
+            "content": "my presentation",
+            "frequency": None,          # extractor found nothing
+        }
+    }
+
+    apply_extracted_evidence(state, extracted, confidence=0.95)
+    update_conversation_topic(state, extracted)
+
+    # Turn 2: extractor returns nulls -> must NOT erase evidence
+    add_user_response(state, "I don't know.")
+    apply_extracted_evidence(
+        state,
+        {"worry": {"content": None, "temporal_orientation": None}},
     )
 
-    update_evidence(
-        state=state,
-        construct="worry",
-        attribute="temporal_orientation",
-        value="future",
-        evidence_state="known",
-        source_turn=1,
-        confidence=0.98,
-    )
-
-    update_evidence(
-        state=state,
-        construct="worry",
-        attribute="negative_outcome",
-        value="presentation failure",
-        evidence_state="known",
-        source_turn=1,
-        confidence=0.94,
+    # Turn 3: contradiction -> conflict, value reset for clarification
+    add_user_response(state, "Actually it's more about what happened before.")
+    apply_extracted_evidence(
+        state,
+        {"worry": {"temporal_orientation": "past"}},
     )
 
     print()
@@ -643,12 +742,20 @@ if __name__ == "__main__":
     print(state["constructs"]["worry"])
 
     print()
-    print("Unknown worry attributes:")
-    print(get_unknown_attributes(state, "worry"))
+    print("Conversation topic:",
+          state["conversation"]["current_topic"],
+          "| concern:",
+          state["conversation"]["current_concern"])
+
+    print()
+    print("temporal_orientation state:",
+          get_evidence_state(state, "worry", "temporal_orientation"))
+    print("content state:",
+          get_evidence_state(state, "worry", "content"))
+    print("frequency state:",
+          get_evidence_state(state, "worry", "frequency"))
 
     print()
     print("Evidence history:")
-
     for item in state["evidence_history"]:
-
         print(item)

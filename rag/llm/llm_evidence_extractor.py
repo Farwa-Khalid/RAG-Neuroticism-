@@ -1,4 +1,15 @@
+"""
+Semantic evidence extraction with Gemini.
+
+Gemini proposes behavioural evidence from the user's reply in a fixed
+JSON format. This module then verifies every item before it is returned:
+schema, value format, an exact supporting quote from the reply, hedges,
+the stress-vulnerability safeguard, and whether the construct is
+established. The assessment state is never updated here.
+"""
+
 import json
+import logging
 import os
 import re
 
@@ -12,6 +23,8 @@ from rag.assessment.assessment_state import CONSTRUCTS
 
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 MODEL_NAME = os.getenv(
     "GEMINI_MODEL",
@@ -146,10 +159,32 @@ VALENCES = {"positive", "negative", "neutral", "mixed", "ambiguous"}
 UNSURE_REPLY = re.compile(
     r"^(?:(?:um+|well|honestly|i guess)[, ]+)?"
     r"(?:i (?:really )?(?:don'?t|do not) know|i'?m not sure|not sure|"
-    r"no idea|(?:it'?s )?hard to say|i can'?t (?:say|tell))"
+    r"no idea|no clue|(?:it'?s )?hard to say|i can'?t (?:say|tell)|"
+    r"idk|i dunno|dunno)"
     r"[.!? ]*$",
     re.IGNORECASE,
 )
+
+# Text forms of true/false that Gemini sometimes returns.
+TRUE_WORDS = {"true", "yes"}
+FALSE_WORDS = {"false", "no"}
+
+
+# One client for the whole process (created on first use).
+_client = None
+_client_key = None
+
+
+def _get_client(api_key):
+    """Return a shared Gemini client, recreating it if the key changes."""
+
+    global _client, _client_key
+
+    if _client is None or _client_key != api_key:
+        _client = genai.Client(api_key=api_key)
+        _client_key = api_key
+
+    return _client
 
 
 def _get_allowed_schema():
@@ -401,7 +436,21 @@ def _validate_value(attribute, value):
     """Return the cleaned value, or None when its format is wrong."""
 
     if attribute in BOOLEAN_ATTRIBUTES:
-        return value if isinstance(value, bool) else None
+
+        if isinstance(value, bool):
+            return value
+
+        # "true" / "false" written as text.
+        if isinstance(value, str):
+            word = value.strip().lower()
+
+            if word in TRUE_WORDS:
+                return True
+
+            if word in FALSE_WORDS:
+                return False
+
+        return None
 
     if attribute in CHOICE_ATTRIBUTES:
 
@@ -412,6 +461,10 @@ def _validate_value(attribute, value):
         return cleaned if cleaned in CHOICE_ATTRIBUTES[attribute] else None
 
     if attribute in PHRASE_ATTRIBUTES:
+
+        # A number such as 3 is a valid amount: keep it as text.
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return f"{value:g}"
 
         if not isinstance(value, str) or not value.strip():
             return None
@@ -510,7 +563,63 @@ def _validate_evidence(raw_evidence, original_response):
             "evidence_text": evidence_text,
         })
 
-    return validated
+    return _merge_same_value(validated)
+
+
+def _merge_same_value(evidence):
+    """
+    Keep one record per construct, attribute and value.
+
+    When the same value is reported as both known and uncertain, the
+    uncertain record is kept: the safer reading wins. Different values
+    for one attribute are all kept, so the assessment state can notice
+    the contradiction and ask about it.
+    """
+
+    merged = {}
+
+    for item in evidence:
+
+        key = (
+            item["construct"],
+            item["attribute"],
+            str(item["value"]).casefold(),
+        )
+
+        if key not in merged:
+            merged[key] = item
+
+        elif (
+            item["evidence_state"] == "uncertain"
+            and merged[key]["evidence_state"] == "known"
+        ):
+            merged[key] = item
+
+    return list(merged.values())
+
+
+def _user_lines(context):
+    """
+    The user's words from the conversation context, including the 2nd
+    and later lines of multi-line replies.
+    """
+
+    texts = []
+    speaker = None
+
+    for line in (context or "").splitlines():
+
+        if line.startswith("User:"):
+            speaker = "User"
+            texts.append(line[len("User:"):])
+
+        elif line.startswith("Assistant:"):
+            speaker = "Assistant"
+
+        elif speaker == "User":
+            texts.append(line)
+
+    return texts
 
 
 def extract_semantic_evidence(
@@ -532,13 +641,32 @@ def extract_semantic_evidence(
         The user's original response.
 
     conversation_context : str, optional
-        A short description of the preceding conversation.
+        The preceding conversation as "User: ..." / "Assistant: ..."
+        lines. The last Assistant line is the question being answered.
+
+    objective : dict, optional
+        The current assessment objective ("construct", "attribute",
+        "objective"), or None for an open reply.
+
+    known_evidence : dict, optional
+        Confirmed values so far, {construct: {attribute: value}}.
+        Gemini uses it to avoid asking again; it is not re-extracted.
+
+    passages : list of dict, optional
+        Retrieved RAG passages ("content"). Definitions only, never
+        evidence about the user.
 
     Returns
     -------
     dict
-        Extraction status, original response, validated evidence,
-        and an optional clarification question.
+        status                  "ok", "no_evidence", "no_input",
+                                "unavailable" or "invalid_response"
+        original_response       the reply, stripped
+        evidence                list of validated evidence items
+        clarification_question  a question to ask, or None
+        valence                 tone of the reply (when status is ok
+                                or no_evidence)
+        error                   error text (only when unavailable)
     """
 
     if not isinstance(user_response, str):
@@ -600,7 +728,7 @@ USER'S LATEST REPLY:
 """
 
     try:
-        client = genai.Client(api_key=api_key)
+        client = _get_client(api_key)
 
         response = generate_with_retry(
             client,
@@ -617,7 +745,7 @@ USER'S LATEST REPLY:
         parsed = _parse_json_response(response.text)
 
     except Exception as exc:
-        print("Gemini semantic evidence extraction failed:", exc)
+        logger.warning("Gemini semantic evidence extraction failed: %s", exc)
 
         return _empty_result(
             "unavailable",
@@ -651,14 +779,7 @@ USER'S LATEST REPLY:
 
     # Stress-vulnerability safeguard: confirm detection only when both a
     # repeated pattern and difficulty coping appear in the user's words.
-    user_words = " ".join(
-        [
-            line[len("User:"):]
-            for line in context.splitlines()
-            if line.startswith("User:")
-        ]
-        + [original_response]
-    )
+    user_words = " ".join(_user_lines(context) + [original_response])
 
     has_repeated_pattern = bool(
         re.search(
@@ -696,6 +817,8 @@ USER'S LATEST REPLY:
                 )
 
     # Attributes of a construct that is not established stay uncertain.
+    # Only detected=True establishes a construct; a denial
+    # (detected=False) never does.
     established = {
         construct
         for construct, attributes in (known_evidence or {}).items()
@@ -705,10 +828,21 @@ USER'S LATEST REPLY:
         for item in evidence
         if item["attribute"] == "detected"
         and item["evidence_state"] == "known"
+        and item["value"] is True
     }
 
     if objective:
         established.add(objective.get("construct"))
+
+    # A construct the user denies in this reply is not established,
+    # even if it is the current objective.
+    established -= {
+        item["construct"]
+        for item in evidence
+        if item["attribute"] == "detected"
+        and item["evidence_state"] == "known"
+        and item["value"] is False
+    }
 
     for item in evidence:
         if (

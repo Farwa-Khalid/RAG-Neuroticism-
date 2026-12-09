@@ -21,6 +21,7 @@ load_dotenv()
 # what a reply means or whether the conversation continues.
 from rag.assessment.assessment_state import update_model_output
 from rag.assessment.chat_service import start_conversation, handle_message
+from rag.retrieval.semantic_retriever import warm_up as warm_up_retrieval
 
 from emotion_module.emotion_model import detect_emotions
 from sentiment_module.sentiment_model import detect_sentiment, explain_sentiment
@@ -33,6 +34,16 @@ from explainability import explain as explain_prediction
 app = Flask(__name__)
 rag_conversation_states = {}
 _conversation_locks = {}
+
+# Load the retrieval model and embed the knowledge base in the
+# background, so the first chatbot user does not wait for it. If it
+# fails, the chatbot still works without RAG passages.
+threading.Thread(
+    target=lambda: warm_up_retrieval() or print(
+        "Retrieval unavailable - chatbot will run without RAG passages."
+    ),
+    daemon=True,
+).start()
 
 # The ML model is not run on very short replies such as "yes" or "stop".
 MIN_WORDS_FOR_ML = 4
@@ -113,17 +124,27 @@ def api_chatbot_message():
         return jsonify({"error": "Missing 'message' field"}), 400
 
     with _lock_for(conversation_id):
-        was_finished = state["conversation"].get("finished", False)
+        conversation = state["conversation"]
+        was_finished = conversation.get("finished", False)
+        was_paused = conversation.get("safety_paused", False)
+
         outcome = handle_message(state, user_message)
 
-        if not was_finished and not outcome["safety_pause"]:
+        # Remember that this conversation had a safety pause.
+        if outcome["safety_pause"]:
+            conversation["safety_pause_occurred"] = True
+
+        # Messages sent while paused, or the reply that ends a pause,
+        # are not about the person's everyday experiences: not scored.
+        if not was_finished and not was_paused and not outcome["safety_pause"]:
             score_with_ml_model(state, user_message)
 
         if outcome["finished"]:
             message = outcome["message"]
 
-            if outcome["safety_pause"]:
-                # No score is shown after a distress message.
+            if conversation.get("safety_pause_occurred"):
+                # No score is shown in a conversation that had a
+                # distress message, even if it was resumed later.
                 result = None
             else:
                 result = format_final_result(state)
@@ -135,15 +156,17 @@ def api_chatbot_message():
                 "message": message,
                 "question": None,
                 "recommendations": [],
-                "safety_pause": outcome["safety_pause"],
+                "safety_pause": False,
                 "result": result
             })
 
+        # Ongoing conversation, or paused for safety (input stays open).
         return jsonify({
             "conversation_id": conversation_id,
-            "phase": "initial_assessment",
+            "phase": "safety_pause" if outcome["safety_pause"] else "initial_assessment",
             "message": outcome["message"],
             "question": outcome["question"],
+            "safety_pause": outcome["safety_pause"],
             "result": state
         })
 

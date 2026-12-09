@@ -18,6 +18,7 @@ be tested.
 """
 
 import difflib
+import logging
 import os
 import re
 
@@ -29,6 +30,8 @@ from rag.llm.gemini_retry import generate_with_retry
 
 
 load_dotenv()
+
+logger = logging.getLogger(__name__)
 
 MODEL_NAME = os.getenv(
     "GEMINI_MODEL",
@@ -272,6 +275,53 @@ ATTRIBUTE_CUES = {
     "perceived_inadequacy": r"enough|fall short|inadequate|capable",
 }
 
+# One client for the whole process (created on first use).
+_client = None
+_client_key = None
+
+
+def _get_client(api_key):
+    """Return a shared Gemini client, recreating it if the key changes."""
+
+    global _client, _client_key
+
+    if _client is None or _client_key != api_key:
+        _client = genai.Client(api_key=api_key)
+        _client_key = api_key
+
+    return _client
+
+
+# Things Gemini sometimes wraps around a question.
+_QUOTE_CHARS = "\"'`\u201c\u201d\u2018\u2019"
+_LABEL_PREFIX = re.compile(
+    r"^(?:follow[- ]?up question|open question|question|q)\s*[:\-]\s*",
+    re.IGNORECASE,
+)
+
+
+def _clean_question(text):
+    """
+    Remove wrapping Gemini sometimes adds: markdown bold/italics,
+    a "Question:" label, and straight or curly quotes.
+    """
+
+    if not isinstance(text, str):
+        return ""
+
+    cleaned = text.strip()
+
+    # **bold**, __bold__, *italic*
+    cleaned = re.sub(r"(\*\*|__|\*)", "", cleaned).strip()
+
+    # Labels and quotes can be nested in either order.
+    for _ in range(2):
+        cleaned = _LABEL_PREFIX.sub("", cleaned).strip()
+        cleaned = cleaned.strip(_QUOTE_CHARS).strip()
+
+    return re.sub(r"\s+", " ", cleaned)
+
+
 DIAGNOSTIC_WORDS = (
     r"neurotic|disorder|diagnos|symptom|personality (?:score|test|trait)"
 )
@@ -324,7 +374,9 @@ def is_question_aligned_with_objective(question, objective):
 
     cues = ATTRIBUTE_CUES.get(attribute)
 
-    if cues and not re.search(cues, text):
+    # Each cue must start at a word boundary, so "day" does not match
+    # inside "yesterday" or "try" inside "country".
+    if cues and not re.search(rf"\b(?:{cues})", text):
         return False
 
     return all(
@@ -490,7 +542,7 @@ def generate_follow_up_question(
         )
 
     def fallback(reason):
-        print(f"\n{reason} Using a reviewed question.")
+        logger.info("%s Using a reviewed question.", reason)
         return generate_non_repeated_fallback_question(
             objective,
             conversation_history,
@@ -502,10 +554,8 @@ def generate_follow_up_question(
         return fallback("Gemini API key is unavailable.")
 
     try:
-        client = genai.Client(api_key=api_key)
-
         response = generate_with_retry(
-            client,
+            _get_client(api_key),
             model=MODEL_NAME,
             contents=_build_prompt(
                 objective,
@@ -522,17 +572,17 @@ def generate_follow_up_question(
             ),
         )
 
-        question = (response.text or "").strip().strip('"').strip()
+        question = _clean_question(response.text)
 
     except Exception as error:
         return fallback(f"Gemini question generation failed: {error}.")
 
     if not is_question_aligned_with_objective(question, objective):
-        print("\nREJECTED GEMINI QUESTION:", question or "(empty)")
+        logger.info("Rejected Gemini question: %s", question or "(empty)")
         return fallback("It did not pass the question checks.")
 
     if is_question_repetitive(question, conversation_history, objective):
-        print("\nREJECTED GEMINI QUESTION:", question)
+        logger.info("Rejected Gemini question: %s", question)
         return fallback("It repeats an earlier question.")
 
     return question
@@ -607,12 +657,47 @@ def _already_asked(text, conversation_history):
     )
 
 
+# Asked only after every open question has been used.
+FINAL_OPEN_QUESTIONS = (
+    "Is there anything else you would like to tell me?",
+    "Is there anything we haven't talked about that matters to you?",
+)
+
+
+def _last_asked_position(text, conversation_history):
+    """Index of the last turn that asked this question, or -1."""
+
+    wanted = _normalize_question(text)
+    position = -1
+
+    for index, turn in enumerate(conversation_history or []):
+        if (
+            isinstance(turn, dict)
+            and str(turn.get("role", "")).lower() == "assistant"
+            and wanted in _normalize_question(turn.get("text", ""))
+        ):
+            position = index
+
+    return position
+
+
 def _open_fallback(conversation_history, tone):
-    for candidate in OPEN_QUESTIONS:
+    """
+    The first open question not asked yet. When all have been used,
+    the one asked longest ago, so the same question is never asked
+    twice in a row.
+    """
+
+    candidates = OPEN_QUESTIONS + FINAL_OPEN_QUESTIONS
+
+    for candidate in candidates:
         if not _already_asked(candidate, conversation_history):
             return TONE_LEAD_INS.get(tone, "") + candidate
 
-    return "Is there anything else you would like to tell me?"
+    return min(
+        candidates,
+        key=lambda c: _last_asked_position(c, conversation_history),
+    )
 
 
 def generate_open_question(
@@ -659,10 +744,8 @@ Write exactly one open question.
 """
 
     try:
-        client = genai.Client(api_key=api_key)
-
         response = generate_with_retry(
-            client,
+            _get_client(api_key),
             model=MODEL_NAME,
             contents=prompt,
             config=types.GenerateContentConfig(
@@ -672,16 +755,16 @@ Write exactly one open question.
             ),
         )
 
-        question = (response.text or "").strip().strip('"').strip()
+        question = _clean_question(response.text)
 
     except Exception as error:
-        print(f"\nOpen question generation failed: {error}.")
+        logger.warning("Open question generation failed: %s", error)
         return _open_fallback(conversation_history, tone)
 
     if not _open_question_ok(question) or is_question_repetitive(
         question, conversation_history
     ):
-        print("\nREJECTED OPEN QUESTION:", question or "(empty)")
+        logger.info("Rejected open question: %s", question or "(empty)")
         return _open_fallback(conversation_history, tone)
 
     return question

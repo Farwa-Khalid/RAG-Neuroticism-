@@ -1,18 +1,30 @@
-
 """
 Semantic passage retriever for the AI Behavioural Analysis Platform.
 
 Uses the existing local MPNet model to retrieve knowledge-base
 passages according to cosine similarity.
+
+Loading:
+    The model is loaded on first use, not when this file is imported.
+    If it cannot be loaded (missing folder, broken files), importing
+    still works: retrieval raises RetrievalUnavailable, the conversation
+    engine catches it, and the chatbot continues without passages.
+
+    Call warm_up() once when the server starts so the first user does
+    not wait for the model and the passage embeddings.
 """
 
+import logging
+import threading
 from pathlib import Path
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
-from rag.retrieval.passage_retriever import split_into_passages
 from rag.retrieval.knowledge_retriever import load_documents
+from rag.retrieval.passage_filter import keep_passage
+from rag.retrieval.passage_retriever import split_into_passages
+
+logger = logging.getLogger(__name__)
 
 # Resolve paths from this file, not from the terminal's current directory.
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -24,47 +36,75 @@ MODEL_PATH = (
     / "mpnet_embedder"
 )
 
-# Load the existing model locally. Do not download missing files.
-model = SentenceTransformer(
-    str(MODEL_PATH),
-    local_files_only=True,
-)
 
+class RetrievalUnavailable(RuntimeError):
+    """The embedding model could not be loaded."""
+
+
+# Loaded on first use. The lock stops two first requests from loading
+# the model or building the index at the same time.
+_LOCK = threading.Lock()
+_MODEL = None
+_MODEL_ERROR = None
 
 # Cache passage data and embeddings for reuse.
 _CACHED_PASSAGES = None
 _CACHED_EMBEDDINGS = None
 
 
-from rag.retrieval.passage_filter import keep_passage  # noqa: E402
+def get_model():
+    """
+    Return the local MPNet model, loading it on first use.
+
+    Raises RetrievalUnavailable if it cannot be loaded. The failure is
+    remembered, so a broken model is not reloaded on every message;
+    restart the server after fixing it.
+    """
+
+    global _MODEL, _MODEL_ERROR
+
+    if _MODEL is not None:
+        return _MODEL
+
+    with _LOCK:
+
+        if _MODEL is None and _MODEL_ERROR is None:
+            try:
+                # Imported here so a missing package also only disables
+                # retrieval instead of stopping the whole application.
+                from sentence_transformers import SentenceTransformer
+
+                # Load the existing model locally. Never download.
+                _MODEL = SentenceTransformer(
+                    str(MODEL_PATH),
+                    local_files_only=True,
+                )
+
+            except Exception as error:
+                _MODEL_ERROR = f"{type(error).__name__}: {error}"
+                logger.error(
+                    "Embedding model could not be loaded from %s (%s). "
+                    "The chatbot will continue without retrieval.",
+                    MODEL_PATH,
+                    _MODEL_ERROR,
+                )
+
+    if _MODEL is None:
+        raise RetrievalUnavailable(_MODEL_ERROR)
+
+    return _MODEL
 
 
-def get_passage_index():
-    """Load and embed passages only once per Python process."""
+def __getattr__(name):
+    """
+    Keep `from rag.retrieval.semantic_retriever import model` working
+    for older scripts. The model is still loaded only when asked for.
+    """
 
-    global _CACHED_PASSAGES, _CACHED_EMBEDDINGS
+    if name == "model":
+        return get_model()
 
-    if _CACHED_PASSAGES is None or _CACHED_EMBEDDINGS is None:
-        passages = load_passages()
-
-        passage_texts = [
-            passage["content"] for passage in passages
-        ]
-
-        if passage_texts:
-            embeddings = model.encode(
-                passage_texts,
-                convert_to_numpy=True,
-                normalize_embeddings=True,
-                show_progress_bar=False,
-            )
-        else:
-            embeddings = np.empty((0, 768))
-
-        # Store both together, only after embedding has succeeded.
-        _CACHED_PASSAGES, _CACHED_EMBEDDINGS = passages, embeddings
-
-    return _CACHED_PASSAGES, _CACHED_EMBEDDINGS
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def load_passages():
@@ -78,12 +118,73 @@ def load_passages():
     return [passage for passage in passages if keep_passage(passage)]
 
 
+def get_passage_index():
+    """Load and embed passages only once per Python process."""
+
+    global _CACHED_PASSAGES, _CACHED_EMBEDDINGS
+
+    if _CACHED_PASSAGES is not None and _CACHED_EMBEDDINGS is not None:
+        return _CACHED_PASSAGES, _CACHED_EMBEDDINGS
+
+    model = get_model()
+
+    with _LOCK:
+
+        # Another request may have built it while we waited.
+        if _CACHED_PASSAGES is None or _CACHED_EMBEDDINGS is None:
+
+            passages = load_passages()
+
+            passage_texts = [
+                passage["content"] for passage in passages
+            ]
+
+            if passage_texts:
+                embeddings = model.encode(
+                    passage_texts,
+                    convert_to_numpy=True,
+                    normalize_embeddings=True,
+                    show_progress_bar=False,
+                )
+            else:
+                dimension = (
+                    model.get_sentence_embedding_dimension() or 768
+                )
+                embeddings = np.empty((0, dimension))
+
+            # Store both together, only after embedding has succeeded.
+            _CACHED_PASSAGES, _CACHED_EMBEDDINGS = passages, embeddings
+
+            logger.info("Retrieval index built: %d passages.", len(passages))
+
+    return _CACHED_PASSAGES, _CACHED_EMBEDDINGS
+
+
+def warm_up():
+    """
+    Load the model and embed all passages now.
+
+    Returns True when retrieval is ready, False when it is unavailable
+    (the chatbot still works without it). Never raises.
+    """
+
+    try:
+        get_passage_index()
+        return True
+
+    except Exception:
+        logger.exception("Retrieval warm-up failed.")
+        return False
+
+
 def retrieve_semantic_passages(query, top_k=3):
     """
     Retrieve passages using cosine similarity between embeddings.
 
     Returns dictionaries containing source, passage_id,
     similarity score, and passage content.
+
+    Raises RetrievalUnavailable when the model cannot be loaded.
     """
 
     # 1. Validate the query.
@@ -102,7 +203,7 @@ def retrieve_semantic_passages(query, top_k=3):
         return []
 
     # 5. Convert the user's query into an embedding.
-    query_embedding = model.encode(
+    query_embedding = get_model().encode(
         query,
         convert_to_numpy=True,
         normalize_embeddings=True,
@@ -127,7 +228,10 @@ def retrieve_semantic_passages(query, top_k=3):
     # 9. Return the best-matching passages.
     return results
 
+
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+
     query = "How difficult is it to stop worrying?"
 
     print("QUERY:", query)

@@ -52,6 +52,13 @@ def retrieve_for_objective(retrieve, objective_text, user_text=None, top_k=3,
     if objective_weight is None:
         objective_weight = OBJECTIVE_WEIGHT
 
+    if (
+        isinstance(objective_weight, bool)
+        or not isinstance(objective_weight, (int, float))
+        or not 0.0 <= objective_weight <= 1.0
+    ):
+        raise ValueError("objective_weight must be between 0 and 1")
+
     if not objective_text or not user_text:
         query = objective_text or user_text
 

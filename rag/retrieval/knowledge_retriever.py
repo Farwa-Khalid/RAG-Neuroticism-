@@ -47,7 +47,7 @@ def load_documents():
     documents = []
 
     for path in sorted(KNOWLEDGE_BASE_DIR.glob("*.md")):
-        content = path.read_text(encoding="utf-8")
+        content = path.read_text(encoding="utf-8-sig")
 
         if content.strip():
             documents.append({

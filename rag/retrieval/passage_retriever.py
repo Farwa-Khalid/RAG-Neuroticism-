@@ -1,13 +1,18 @@
-
 """
 Passage-level knowledge retriever.
 
 Splits Markdown documents into sections and ranks
 individual sections using keyword overlap.
+
+split_into_passages() is used by the live semantic retriever.
+retrieve_passages() is the keyword baseline for evaluation; it searches
+the same filtered passages as the semantic retriever, so the two can be
+compared fairly.
 """
 
 import re
 from rag.retrieval.knowledge_retriever import load_documents, tokenize
+from rag.retrieval.passage_filter import keep_passage
 
 
 # Sections that only list references are not knowledge.
@@ -117,6 +122,9 @@ def retrieve_passages(query, top_k=3):
 
     for document in documents:
         passages.extend(split_into_passages(document))
+
+    # Same passage set as the semantic retriever (design text removed).
+    passages = [passage for passage in passages if keep_passage(passage)]
 
     ranked = []
 

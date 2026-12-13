@@ -35,7 +35,7 @@ from rag.assessment.conversation_engine import (
     get_user_intent,
     process_user_response,
 )
-from rag.assessment.conversation_rules import read_confirmation
+from rag.assessment.conversation_rules import normalize_text, read_confirmation
 from rag.assessment.safety import (
     SAFETY_GOODBYE,
     SAFETY_PAUSE_MINUTES,
@@ -50,6 +50,10 @@ logger = logging.getLogger(__name__)
 DEFAULT_ACKNOWLEDGEMENT = "Thank you for sharing that."
 FALLBACK_QUESTION = "Could you tell me a little more about that?"
 EMPTY_MESSAGE_REPLY = "It looks like your message was empty."
+NO_WORDS_REPLY = (
+    "I couldn't find any words in your message. "
+    "Could you answer in a few words?"
+)
 ERROR_MESSAGE = (
     "Sorry, something went wrong while processing your answer. "
     "Could you please send it again?"
@@ -319,6 +323,15 @@ def handle_message(state, text, now=None):
     if not isinstance(text, str) or not text.strip():
         return _response(
             message=EMPTY_MESSAGE_REPLY,
+            question=_last_question(conversation),
+        )
+
+    # Punctuation or symbols alone (";", "...") carry nothing to analyse:
+    # do not call Gemini, count a turn or store it as an answer.
+    # normalize_text() keeps letters of every script and numbers.
+    if not normalize_text(text):
+        return _response(
+            message=NO_WORDS_REPLY,
             question=_last_question(conversation),
         )
 

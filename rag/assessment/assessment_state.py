@@ -152,6 +152,9 @@ TOPIC_ATTRIBUTES = ("content", "trigger", "context")
 # 3. HELPERS
 # ============================================================
 
+# It stops empty extractor output from overwriting collected evidence,
+# while still treating False and 0 as real answers, 
+# so missing information never erases what the person already said.
 def _is_empty_value(value: Any) -> bool:
     """
     True when a value carries no evidence.
@@ -261,6 +264,11 @@ def _validate_attribute(
 # 7. UPDATE ONE PIECE OF EVIDENCE
 # ============================================================
 
+# Every piece of evidence goes through one function.
+# It validates the attribute, refuses to store empty values as known,
+# turns contradictory answers into uncertain ones so the chatbot asks again,
+# and logs everything with its turn number.
+# Only confirmed evidence drives the next question; the full history is kept for transparency.
 def update_evidence(
     state: Dict[str, Any],
     construct: str,
@@ -346,6 +354,10 @@ def update_evidence(
 # 8. APPLY EXTRACTOR OUTPUT
 # ============================================================
 
+# It's the adapter that takes a whole extraction result,
+# discards anything outside the schema or empty, 
+# and passes each real finding to update_evidence,
+# so one bad field never blocks the rest and the evidence history stays clean
 def apply_extracted_evidence(
     state: Dict[str, Any],
     extracted_evidence: Dict[str, Any],
@@ -430,6 +442,8 @@ def get_evidence(
 
     return state["constructs"][construct][attribute]
 
+# the state stores only confirmed values,
+# so this function reconstructs the full known/uncertain/unknown status from the evidence history.
 
 def get_evidence_state(
     state: Dict[str, Any],
@@ -470,6 +484,8 @@ def get_evidence_state(
 # 10. FIND UNKNOWN ATTRIBUTES
 # ============================================================
 
+# showing which attributes still have no confirmed evidence. 
+# The controller uses its own narrower list of approved attributes to choose questions
 def get_unknown_attributes(
     state: Dict[str, Any],
     construct: Optional[str] = None,
@@ -511,6 +527,7 @@ def get_unknown_attributes(
 # 11. FIND UNCERTAIN EVIDENCE
 # ============================================================
 
+# reports which attributes are still uncertain now
 def get_uncertain_attributes(
     state: Dict[str, Any],
 ) -> list:
@@ -529,6 +546,8 @@ def get_uncertain_attributes(
 # 12. SKIPPED OBJECTIVES
 # ============================================================
 
+# When the person declines or can't answer,
+# the objective is marked as skipped so the chatbot never repeats the question.
 def mark_objective_skipped(
     state: Dict[str, Any],
     construct: str,
@@ -557,6 +576,7 @@ def mark_objective_skipped(
 # 13. ADD USER RESPONSE
 # ============================================================
 
+# It records each user reply with a turn number
 def add_user_response(
     state: Dict[str, Any],
     response: str,
@@ -593,6 +613,9 @@ def add_user_response(
 
     return state
 
+# It keeps the person's own phrase for what they're discussing,
+# never an inferred label, so retrieval and question generation stay on their actual subject 
+# and the questions sound like a conversation, not a questionnaire.
 
 def update_conversation_topic(
     state: Dict[str, Any],
@@ -634,6 +657,9 @@ def update_conversation_topic(
 # 14. UPDATE EXISTING ML MODEL OUTPUT
 # ============================================================
 
+# The ML prediction is stored in its own section of the state and only updated through this function,
+# which validates the values. Behavioural evidence and the model's prediction never mix,
+# so the chatbot cannot influence the ML result and the two are reported separately.
 def update_model_output(
     state: Dict[str, Any],
     neurotic_probability: Optional[float] = None,

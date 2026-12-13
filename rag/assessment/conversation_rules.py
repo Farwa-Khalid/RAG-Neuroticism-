@@ -122,6 +122,9 @@ COMPLAINT_PATTERNS = [
     r"(?:i'm|im|i am) (?:over|done with) this",
 ]
 
+# Wraps each pattern with optional polite words at the start 
+# (_LEAD: "ok", "sorry", "please"…) 
+# and end (_TAIL: "now", "thanks", "I'm done"…)
 
 def _compile_whole_message(patterns):
     return [
@@ -133,7 +136,7 @@ def _compile_whole_message(patterns):
 _STOP_RE = _compile_whole_message(STOP_PATTERNS)
 _COMPLAINT_RE = _compile_whole_message(COMPLAINT_PATTERNS)
 
-
+# Normalises, then fullmatch against any pattern	
 def _is_whole_message(text, compiled_patterns):
     normalized = normalize_text(text)
     return any(

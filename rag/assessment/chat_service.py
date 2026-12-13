@@ -74,25 +74,30 @@ ASSISTANT_ROLE = assistant_turn(OPENING_QUESTION).get("role", "Assistant")
 # Helpers
 # ============================================================
 
+# It's a defensive filter that accepts only well-formed, non-empty chatbot messages from the history,
+# so the system can reliably find the last question asked without crashing on bad data.
 def _is_assistant_turn(turn):
-    return (
+    return bool(
         isinstance(turn, dict)
         and turn.get("role") == ASSISTANT_ROLE
         and isinstance(turn.get("text"), str)
         and turn["text"].strip()
     )
 
-
+# It gives the extractor the most recent chatbot message, falling back to the opening question,
+# so short answers like 'every day' are understood in context and linked to the right evidence attribute.
 def _last_question(conversation):
     """Return the most recent thing the chatbot asked."""
 
-    for turn in reversed(conversation.get("history", [])):
+    for turn in reversed(conversation.get("history") or []):
         if _is_assistant_turn(turn):
             return turn["text"]
 
     return OPENING_QUESTION
 
-
+# It's a single response builder that gives every chatbot reply the same structure
+# (status flags, reason, display message and next question),
+# so the API and frontend can handle every turn the same way
 def _response(finished=False, safety_pause=False, reason=None,
               message=None, question=None):
     return {
@@ -108,6 +113,9 @@ def _response(finished=False, safety_pause=False, reason=None,
 # Safety pause
 # ============================================================
 
+# When risk is detected, it pauses the assessment,
+# drops any pending question so later replies aren't misread as evidence,
+# shows a support message, and keeps the session open so the person can safely resume after a short window
 def _start_safety_pause(conversation, now, message=SUPPORT_MESSAGE):
     """Pause (or restart the pause) and show the support message."""
 
@@ -128,6 +136,10 @@ def _start_safety_pause(conversation, now, message=SUPPORT_MESSAGE):
         message=message,
     )
 
+#After the person chooses to continue, it clears every pause field, resets the open-turn budget,
+# and restarts with a gentle open question.
+# The evidence collected before the pause is kept,
+# and the controller picks the next objective from it on the following turn
 
 def _resume_assessment(conversation):
     """Leave the pause and continue with an open question."""
@@ -153,6 +165,7 @@ def _stop_after_pause(conversation):
     """End the assessment at the person's request, after a pause."""
 
     conversation["safety_paused"] = False
+    conversation["paused_at"] = None
     conversation["resume_offered"] = False
     conversation["finished"] = True
     conversation["exit_requested"] = True
@@ -165,6 +178,10 @@ def _stop_after_pause(conversation):
         message=SAFETY_GOODBYE,
     )
 
+# While paused, messages are never used as evidence. 
+# Each one is first checked for distress, then for an answer to the continue-or-stop question 
+# (rules first, an LLM fallback for unclear replies),
+# and only after the time window has passed is the person offered the choice to resume.
 
 def _handle_paused_message(conversation, text, now):
     """
@@ -173,7 +190,7 @@ def _handle_paused_message(conversation, text, now):
     The message is NOT analysed or stored as evidence.
     """
 
-    has_text = isinstance(text, str) and text.strip()
+    has_text = isinstance(text, str) and bool(text.strip())
 
     # Distress again: show support and restart the pause.
     if has_text and detect_risk(text):
@@ -213,7 +230,11 @@ def _handle_paused_message(conversation, text, now):
     paused_at = conversation.get("paused_at")
 
     if paused_at is None:
+        # Save it, otherwise the window restarts on every message
+        # and the pause never ends.
         paused_at = now
+        conversation["paused_at"] = now
+
     pause_over = now - paused_at >= SAFETY_PAUSE_MINUTES * 60
 
     # Pause is over: check in, then ask whether to continue.
@@ -334,7 +355,7 @@ def handle_message(state, text, now=None):
     ]
     questions = [
         turn["text"]
-        for turn in conversation.get("history", [])[seen:]
+        for turn in (conversation.get("history") or [])[seen:]
         if _is_assistant_turn(turn)
     ]
 

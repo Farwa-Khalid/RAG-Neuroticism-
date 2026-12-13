@@ -160,6 +160,7 @@ CONVERSATION_DEFAULTS = {
 # Conversation helpers
 # ============================================================
 
+# makes sure every field the chatbot needs exists in state["conversation"]
 def ensure_conversation_fields(state):
     """Add any missing conversation fields with their defaults."""
 
@@ -173,7 +174,7 @@ def ensure_conversation_fields(state):
 
     return conversation
 
-
+# Queues a notice (not a question) in the outbox for the API to send
 def say(conversation, text):
     """
     A notice for the person (not a question, not a log line).
@@ -184,7 +185,7 @@ def say(conversation, text):
     logger.info("\n%s", text)
     conversation.setdefault("outbox", []).append(text)
 
-
+# Records a question in the history, with the objective it targets, so the next reply has context
 def ask(conversation, question, objective=None):
     """
     A question for the person.
@@ -199,7 +200,7 @@ def ask(conversation, question, objective=None):
         assistant_turn(question, objective)
     )
 
-
+# Builds one bot history entry: role, text, and construct/attribute if any
 def assistant_turn(question, objective=None):
     """A history entry that remembers which objective was asked about."""
 
@@ -211,7 +212,7 @@ def assistant_turn(question, objective=None):
 
     return turn
 
-
+# The latest bot question, or the opening question
 def last_assistant_question(history):
     """The most recent question shown to the user."""
 
@@ -222,7 +223,7 @@ def last_assistant_question(history):
 
     return OPENING_QUESTION
 
-
+# True when a value is real evidence
 def _has_value(value):
     """
     True when a value carries evidence.
@@ -241,7 +242,7 @@ def _has_value(value):
 
     return True
 
-
+# Keeps the chat going when there's no objective: Gemini writes an open question
 def ask_open_question(state, user_response):
     """
     Keep the conversation going when no objective can be asked about.
@@ -293,7 +294,7 @@ def handle_risk(conversation):
     conversation["awaiting_continue_confirmation"] = False
     conversation["termination_reason"] = "safety_pause"
 
-
+# Stops asking about an objective without recording any value
 def skip_objective(conversation, objective_key):
     """Skip an objective without recording any evidence value."""
 
@@ -317,7 +318,7 @@ def completion_reason(state):
 
     return "completed" if explored else "no_construct_detected"
 
-
+#Asks Gemini for the intent label; returns None on error instead of crashing
 def get_user_intent(user_response, last_question):
     """Meaning-based intent label, or None when it cannot be checked."""
 
@@ -330,7 +331,7 @@ def get_user_intent(user_response, last_question):
 
     return result.get("intent")
 
-
+# Only the confirmed values, so the extractor and question generator don't re-ask them
 def known_evidence(state):
     """Only the confirmed values, for the extractor."""
 
@@ -360,7 +361,7 @@ def get_passages(objective_text, user_text):
         logger.exception("Knowledge retrieval failed.")
         return []
 
-
+# Calls Gemini extraction with the last 6 history lines, the current objective, known evidence and passages
 def get_semantic_evidence(
     user_response,
     conversation_history=None,

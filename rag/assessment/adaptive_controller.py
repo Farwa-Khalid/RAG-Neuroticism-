@@ -30,6 +30,9 @@ Flow:
 # Lower number = asked earlier.
 # NOTE: "detected" is a flag, not an assessable attribute, so it
 # has no priority here.
+
+#start with easy, descriptive questions and end with sensitive, interpretive ones.
+# That order also roughly tracks how strongly each attribute separates neurotic patterns from normal worry.
 EVIDENCE_PRIORITIES = {
     "temporal_orientation": 2,
     "trigger": 3,
@@ -65,7 +68,16 @@ DEFAULT_PRIORITY = 100
 # instead of sets so that tie-breaking is the same on every run.
 ASSESSMENT_ATTRIBUTES = {
 
-    "worry": (
+    "worry": ( #Future-focused repetitive thought
+        "temporal_orientation",
+        "content", #What the thought is about
+        "repetition",
+        "frequency",
+        "persistence", #How long one episode lasts
+        "controllability", #Can you stop it when you try?
+    ),
+
+    "rumination": ( #Past-focused repetitive thought
         "temporal_orientation",
         "content",
         "repetition",
@@ -74,26 +86,17 @@ ASSESSMENT_ATTRIBUTES = {
         "controllability",
     ),
 
-    "rumination": (
-        "temporal_orientation",
-        "content",
-        "repetition",
-        "frequency",
-        "persistence",
-        "controllability",
-    ),
-
-    "emotional_reactivity": (
+    "emotional_reactivity": ( #How strongly and how long feelings react
         "trigger",
         "sensitivity",
         "intensity",
         "persistence",
         "controllability",
         "recovery",
-        "functional_impact",
+        "functional_impact", #Does it disrupt daily life?
     ),
 
-    "social_evaluation": (
+    "social_evaluation": ( #Fear of others' judgment
         "negative_expectation",
         "perceived_judgment",
         "criticism_sensitivity",
@@ -102,24 +105,24 @@ ASSESSMENT_ATTRIBUTES = {
         "avoidance",
     ),
 
-    "stress_vulnerability": (
+    "stress_vulnerability": ( #How stress affects you
         "trigger",
         "persistence",
         "recovery",
         "functional_impact",
     ),
 
-    "negative_self_evaluation": (
+    "negative_self_evaluation": ( #How you see yourself
         "self_doubt",
         "self_criticism",
-        "perceived_inadequacy",
+        "perceived_inadequacy", #Feeling not good enough compared to others or a standard
         "persistence",
         "controllability",
         "functional_impact",
     ),
 
     # Used only when no more specific construct is detected.
-    "repetitive_negative_thinking": (
+    "repetitive_negative_thinking": ( #Used when the thinking is clearly repetitive
         "repetition",
         "persistence",
         "controllability",
@@ -151,12 +154,10 @@ SPECIFIC_CONSTRUCTS = frozenset(
 # a 1 and move the four domain constructs to 2.
 CONSTRUCT_ORDER = {
     "rumination": 1,
-
     "social_evaluation": 2,
     "emotional_reactivity": 2,
     "stress_vulnerability": 2,
     "negative_self_evaluation": 2,
-
     "worry": 3,
 
     # Broad cross-cutting construct, always last.
@@ -168,11 +169,12 @@ CONSTRUCT_ORDER = {
 # 4. Shared helpers
 # ============================================================
 
+# Returns that construct's attribute tuple, e.g. worry → ("temporal_orientation", "content", ...)
 def _approved_attributes(construct):
     """Return the approved attribute tuple for a construct."""
     return ASSESSMENT_ATTRIBUTES.get(construct, ())
 
-
+# if value None add missing record
 def _missing_record(construct, attribute):
     """Build one missing-evidence record."""
     return {
@@ -182,6 +184,7 @@ def _missing_record(construct, attribute):
         "construct_priority": CONSTRUCT_ORDER.get(construct, DEFAULT_PRIORITY),
     }
 
+# Returns the set of objectives that were skipped, e.g. {"worry.recovery", "social_evaluation.avoidance"}
 
 def _skipped_objectives(state):
     """Return the set of skipped 'construct.attribute' keys."""
@@ -193,6 +196,7 @@ def _skipped_objectives(state):
 # 5. Find missing evidence
 # ============================================================
 
+# makes the to-do list of evidence the chatbot still has to collect
 def find_missing_evidence(state, construct=None):
     """
     Find approved attributes that are still unknown.
@@ -234,6 +238,7 @@ def find_missing_evidence(state, construct=None):
 # 6. Sort missing evidence
 # ============================================================
 
+# takes the to-do list from find_missing_evidence() and puts it in the order the questions should be asked
 def rank_missing_evidence(missing):
     """
     Rank missing evidence according to:
@@ -258,6 +263,9 @@ def rank_missing_evidence(missing):
 # 7. Detect constructs
 # ============================================================
 
+# find_detected_constructs decides which constructs the chatbot should explore at all, and in what order.
+# find_missing_evidence() only lists gaps,
+# so this function supplies the list of constructs worth looking at first
 def find_detected_constructs(state):
     """
     Return the constructs that should be assessed, in the order
@@ -304,6 +312,8 @@ def find_detected_constructs(state):
 # 8. Select next evidence objective
 # ============================================================
 
+# is the controller's final decision. It answers "What should the chatbot ask about next?"
+# by combining the three earlier functions and returning exactly one objective, or None
 def select_next_evidence(state):
     """
     Select the highest-priority missing approved attribute.
@@ -332,6 +342,9 @@ def select_next_evidence(state):
 # 9. Human-readable objective
 # ============================================================
 
+# OBJECTIVE_DESCRIPTIONS is the translation layer between the controller and the LLM. 
+# The controller picks a gap like ("worry", "frequency"). This dictionary turns it into a plain-English goal,
+# "Determine how often the worry occurs.", which the LLM uses to write the actual question.
 OBJECTIVE_DESCRIPTIONS = {
 
     # --- worry ---
@@ -458,6 +471,7 @@ OBJECTIVE_DESCRIPTIONS = {
 }
 
 
+# Converts a selected gap into a plain-English goal for the LLM.
 def describe_evidence_objective(objective):
     """
     Convert an evidence objective into a human-readable
@@ -482,6 +496,7 @@ def describe_evidence_objective(objective):
 # 10. Main controller function
 # ============================================================
 
+# This is the only function the outside world needs to call: your ml_api.py, the conversation engine, and tests.
 def get_next_assessment_objective(state):
     """
     Return the next eligible assessment objective,

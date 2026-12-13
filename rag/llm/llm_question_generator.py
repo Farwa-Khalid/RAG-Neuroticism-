@@ -455,6 +455,15 @@ def generate_non_repeated_fallback_question(
 
     return None
 
+"""
+This function gives Gemini everything it needs to write one good question:
+what to ask about and what it means,
+what is already known, the person's own topic and latest reply, 
+recent conversation, and research background. 
+If the objective was already asked without an answer,
+Gemini is told to approach it differently,
+for example through a recent concrete moment, instead of rewording the same question
+"""
 
 def _build_prompt(
     objective,

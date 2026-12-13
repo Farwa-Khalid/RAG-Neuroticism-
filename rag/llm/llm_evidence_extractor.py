@@ -214,7 +214,7 @@ def _empty_result(status, original_response, error=None):
 
     return result
 
-
+# Parses the JSON, removing accidental ```json fences
 def _parse_json_response(response_text):
     """
     Parse JSON returned by Gemini.
@@ -241,7 +241,7 @@ def _parse_json_response(response_text):
 
     return json.loads(cleaned)
 
-
+# Lowercase words, straight apostrophes, for quote matching
 def _words(text):
     """Lowercase words with straight apostrophes."""
 

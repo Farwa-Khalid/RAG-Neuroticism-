@@ -22,7 +22,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from rag.llm.gemini_retry import generate_with_retry
+from rag.llm.gemini_retry import generate_with_retry, unblocked_safety_settings
 
 
 load_dotenv()
@@ -82,21 +82,7 @@ Return JSON only: {"intent": "..."}
 """
 
 # Labelling user text must never be blocked by Gemini's own filter.
-_HARM_CATEGORIES = (
-    "HARM_CATEGORY_DANGEROUS_CONTENT",
-    "HARM_CATEGORY_HARASSMENT",
-    "HARM_CATEGORY_HATE_SPEECH",
-    "HARM_CATEGORY_SEXUALLY_EXPLICIT",
-)
-
-SAFETY_SETTINGS = [
-    types.SafetySetting(
-        category=getattr(types.HarmCategory, name),
-        threshold=types.HarmBlockThreshold.BLOCK_NONE,
-    )
-    for name in _HARM_CATEGORIES
-    if hasattr(types.HarmCategory, name)
-]
+SAFETY_SETTINGS = unblocked_safety_settings()
 
 UNAVAILABLE = {"status": "unavailable", "intent": None}
 

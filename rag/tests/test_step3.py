@@ -115,6 +115,8 @@ def offline():
     from rag.assessment.adaptive_controller import (
         ASSESSMENT_ATTRIBUTES, describe_evidence_objective)
     from rag.tests import test_adaptive_conversation as chat
+    from rag.tests.engine_output import show_engine_messages
+    show_engine_messages()
 
     results = []
 

@@ -199,6 +199,49 @@ def _with_timeout(kwargs):
 
 
 # ============================================================
+# Safety settings for calls that only read the user's words
+# ============================================================
+
+_HARM_CATEGORIES = (
+    "HARM_CATEGORY_DANGEROUS_CONTENT",
+    "HARM_CATEGORY_HARASSMENT",
+    "HARM_CATEGORY_HATE_SPEECH",
+    "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+)
+
+
+def unblocked_safety_settings():
+    """
+    Safety settings that turn Gemini's content blocking off.
+
+    For calls that only label or analyse what the user wrote (intent
+    check, evidence extraction). A message about self-harm or abuse is
+    exactly the one that must not be blocked, otherwise it would be
+    treated as a technical failure. Their output is JSON that the code
+    validates, never shown to the user as written.
+
+    Returns [] if the installed SDK has no such settings, so the call
+    still works.
+    """
+
+    try:
+        from google.genai import types
+
+        return [
+            types.SafetySetting(
+                category=getattr(types.HarmCategory, name),
+                threshold=types.HarmBlockThreshold.BLOCK_NONE,
+            )
+            for name in _HARM_CATEGORIES
+            if hasattr(types.HarmCategory, name)
+        ]
+
+    except Exception:
+        logger.debug("Safety settings are unavailable.", exc_info=True)
+        return []
+
+
+# ============================================================
 # Main function
 # ============================================================
 

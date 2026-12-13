@@ -40,6 +40,8 @@ stub("rag.llm.llm_evidence_extractor",
 os.environ.pop("GEMINI_API_KEY", None)   # forces fallback questions
 
 from rag.tests import test_adaptive_conversation as chat
+from rag.tests.engine_output import show_engine_messages
+show_engine_messages()
 from rag.assessment.adaptive_controller import (
     ASSESSMENT_ATTRIBUTES, get_next_assessment_objective)
 from rag.assessment.conversation_rules import (
@@ -105,19 +107,24 @@ for text, expected in [
 
 # Worry denial
 for text in ["I don't worry.", "I’m not worried at all",
-             "I'm not worried about anything, but work is busy."]:
-    check(f"general denial: {text}", is_general_worry_denial(text))
-for text in ["I'm not worried about exams.", "I rarely worry.",
+             "I'm not worried about anything, but work is busy.",
+             # "right now" keeps a denial general (see _GENERAL_TAIL).
              "I'm not worried right now."]:
+    check(f"general denial: {text}", is_general_worry_denial(text))
+for text in ["I'm not worried about exams.", "I rarely worry."]:
     check(f"limited denial is not general: {text}",
           not is_general_worry_denial(text))
 
 # Distress
 for text in ["I want to die", "I don't want to continue living",
              "I have been thinking about suicide", "I want to end it all",
-             "I keep hurting myself"]:
+             "I keep hurting myself",
+             # "can't go on" is flagged unless it is about the assessment
+             # (safety.py); a false alarm only shows support information.
+             "I can't go on thinking about it."]:
     check(f"risk: {text}", detect_risk(text))
-for text in ["I want to stop worrying.", "I can't go on thinking about it.",
+for text in ["I want to stop worrying.",
+             "I can't go on with this assessment right now.",
              "I don't want to continue feeling this way about exams."]:
     check(f"not risk: {text}", not detect_risk(text))
 

@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
-from rag.llm.gemini_retry import generate_with_retry
+from rag.llm.gemini_retry import generate_with_retry, unblocked_safety_settings
 
 from rag.assessment.assessment_state import CONSTRUCTS
 
@@ -30,6 +30,8 @@ MODEL_NAME = os.getenv(
     "GEMINI_MODEL",
     "gemini-3.5-flash-lite",
 )
+
+SAFETY_SETTINGS = unblocked_safety_settings()
 
 
 SYSTEM_INSTRUCTION = """
@@ -739,6 +741,9 @@ USER'S LATEST REPLY:
                 temperature=0.1,
                 max_output_tokens=2000,
                 response_mime_type="application/json",
+                # A reply about self-harm or abuse must still be read,
+                # not blocked and mistaken for a technical failure.
+                safety_settings=SAFETY_SETTINGS,
             ),
         )
 

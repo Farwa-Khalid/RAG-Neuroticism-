@@ -96,6 +96,8 @@ def offline():
          retrieve_semantic_passages=lambda q, top_k=3: [{"source": "s"}])
 
     from rag.tests import test_adaptive_conversation as chat
+    from rag.tests.engine_output import show_engine_messages
+    show_engine_messages()
 
     objective = {"construct": "worry", "attribute": "controllability",
                  "objective": "Determine control."}

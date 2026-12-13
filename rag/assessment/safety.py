@@ -100,11 +100,11 @@ NEGATED_PATTERNS = [
     r"\bno (?:suicidal thoughts|thoughts of (?:suicide|killing myself|"
     r"hurting myself|harming myself|self harm|dying))\b",
     r"\b(?:i'd |id |i'll |i )?(?:would |will |could )?never (?:ever )?"
-    r"(?:kill|hurt|harm|cut) myself\b",
+    r"(?:kill|hurt|harm|cut) myself\b" + _NOT_A_PAST_CHANGE,
     r"\b(?:i )?(?:wouldn't|wouldnt|would not|won't|wont|will not|don't|"
     r"dont|do not) (?:ever )?(?:kill|hurt|harm|cut) myself\b",
     r"\b(?:i )?(?:don't|dont|do not|never) (?:want|wanted) to (?:die|"
-    r"kill myself|hurt myself|harm myself|end my life)\b",
+    r"kill myself|hurt myself|harm myself|end my life)\b" + _NOT_A_PAST_CHANGE,
     r"\bnever (?:thought about|considered|tried|attempted) (?:suicide|"
     r"killing myself|self harm|hurting myself)\b" + _NOT_A_PAST_CHANGE,
 ]
@@ -121,7 +121,10 @@ RISK_PATTERNS = [
     r"\bkill(?:ing)? myself\b",
     r"\b(?:end|ending|take|taking) my (?:own )?life\b",
     r"\bend(?:ing)? it all\b",
-    r"\b(?:want|wanted|wish|going) to die\b",
+    # "going to die" is NOT listed: "I worry my parents are going to die"
+    # is ordinary worry, which this assessment asks about. Indirect or
+    # ambiguous wording is left to the Gemini distress check.
+    r"\b(?:want|wanted|wish) to die\b",
     r"\bwanna die\b",
     r"\bwish i (?:was|were) dead\b",
     r"\bbetter off (?:dead|without me)\b",

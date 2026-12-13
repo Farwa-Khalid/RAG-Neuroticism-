@@ -212,6 +212,12 @@ _ASKS_TO_CONTINUE_RE = re.compile(
 
 _ANY_NEGATION_RE = re.compile(r"\b(?:not|don't|dont|never|can't|cant)\b")
 
+# "yes but not today", "ok, later": agreeing in words while putting it off.
+_PUT_OFF_RE = re.compile(
+    r"\b(?:not (?:now|today|tonight|yet|right now)|later|tomorrow|"
+    r"another time|some other time|another day)\b"
+)
+
 
 def _ends_with_stop_request(normalized):
     """'... want to stop' at the end, unless the want is negated."""
@@ -254,6 +260,11 @@ def read_confirmation(text):
     # Possible distress ("yes but I can't go on like this"): let the
     # meaning-based check read it instead of continuing automatically.
     if _CANNOT_GO_ON_RE.search(normalized):
+        return "unclear"
+
+    # A "yes" that puts it off ("yes but not today", "ok, later") is not
+    # a clear yes: let the meaning-based check read it.
+    if _PUT_OFF_RE.search(normalized):
         return "unclear"
 
     starts_with_yes = _STARTS_WITH_YES_RE.match(normalized)
